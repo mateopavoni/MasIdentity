@@ -1,0 +1,213 @@
+﻿@model MásIdentity.Models.RegistroViewModel
+
+@{
+    ViewData["Title"] = "Registro de Usuario";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-register {
+        border: none;
+        border-top: 5px solid #007bff;
+        border-radius: 8px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+    }
+
+    /* Estilo para los inputs */
+    .form-control {
+        padding: 0.6rem 0.75rem;
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        transition: all 0.2s;
+    }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+            border-color: #007bff;
+        }
+
+    /* --- CORRECCIÓN DE VALIDACIÓN --- */
+    /* Resalta el input en rojo si hay error */
+    .input-validation-error {
+        border-color: #dc3545 !important;
+        background-color: #fff8f8;
+    }
+
+    /* Estilo para el texto de error bajo el input */
+    .field-validation-error {
+        color: #dc3545;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: block;
+        margin-top: 4px;
+    }
+
+    .section-divider {
+        margin: 1.5rem 0 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e9ecef;
+        color: #007bff;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        font-size: 1rem;
+    }
+
+        .section-divider i {
+            margin-right: 10px;
+        }
+
+    .btn-primary-custom {
+        background-color: #007bff;
+        border: none;
+        padding: 0.9rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-primary-custom:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card card-register shadow-sm">
+
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold">Crear Cuenta</h2>
+                        <p class="text-muted">Completa los datos para registrarte en el sistema</p>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="Registro" method="post">
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors.Count > 0)
+                        {
+                            <div class="alert alert-danger py-2 shadow-sm mb-4">
+                                <ul class="mb-0 small">
+                                    <div asp-validation-summary="ModelOnly"></div>
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="section-divider">
+                            <i class="fa-solid fa-user"></i> Información Personal
+                        </div>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label asp-for="Nombre" class="form-label"></label>
+                                <input asp-for="Nombre" class="form-control" placeholder="Nombre y Apellido" />
+                                <span asp-validation-for="Nombre"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="FechaDeNacimiento" class="form-label"></label>
+                                <input asp-for="FechaDeNacimiento" class="form-control" type="date" />
+                                <span asp-validation-for="FechaDeNacimiento"></span>
+                            </div>
+                        </div>
+
+                        <div class="section-divider">
+                            <i class="fa-solid fa-envelope"></i> Contacto y Ubicación
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" placeholder="ejemplo@correo.com" />
+                                <span asp-validation-for="Email"></span>
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label asp-for="CodigoPais" class="form-label"></label>
+                                <input asp-for="CodigoPais" class="form-control" placeholder="+54" />
+                                <span asp-validation-for="CodigoPais"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="PhoneNumber" class="form-label"></label>
+                                <input asp-for="PhoneNumber" class="form-control" placeholder="Número de celular" />
+                                <span asp-validation-for="PhoneNumber"></span>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Pais" class="form-label"></label>
+                                <input asp-for="Pais" class="form-control" placeholder="País" />
+                                <span asp-validation-for="Pais"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Ciudad" class="form-label"></label>
+                                <input asp-for="Ciudad" class="form-control" placeholder="Ciudad" />
+                                <span asp-validation-for="Ciudad"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="Url" class="form-label"></label>
+                                <input asp-for="Url" class="form-control" placeholder="Sitio web (opcional)" />
+                                <span asp-validation-for="Url"></span>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label asp-for="Direccion" class="form-label"></label>
+                                <input asp-for="Direccion" class="form-control" placeholder="Calle, número y departamento" />
+                                <span asp-validation-for="Direccion"></span>
+                            </div>
+                        </div>
+
+                        <div class="section-divider">
+                            <i class="fa-solid fa-shield-halved"></i> Seguridad
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Password" class="form-label"></label>
+                                <input asp-for="Password" class="form-control" type="password" placeholder="Contraseña" />
+                                <span asp-validation-for="Password"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label"></label>
+                                <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Confirmar" />
+                                <span asp-validation-for="ConfirmPassword"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4 mt-3">
+                            <div class="form-check">
+                                <input asp-for="Estado" class="form-check-input" type="checkbox" checked />
+                                <label asp-for="Estado" class="form-check-label text-muted small">
+                                    Acepto que mi cuenta esté activa tras el registro.
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-primary-custom text-white">
+                                <i class="fa-solid fa-user-check me-2"></i> Finalizar Registro
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card-footer bg-white border-0 py-3 text-center">
+                    <p class="mb-0 small text-muted">¿Ya tienes una cuenta? <a asp-action="Login" class="text-primary fw-bold text-decoration-none">Inicia sesión</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

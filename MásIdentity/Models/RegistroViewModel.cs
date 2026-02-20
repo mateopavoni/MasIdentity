@@ -29,14 +29,14 @@ namespace MásIdentity.Models
 
         [Url(ErrorMessage = "Debe ingresar una URL válida")]
         [DisplayName("Sitio web personal")]
-        public string Url { get; set; }
+        public string? Url { get; set; }
 
-        [Required(ErrorMessage = "El código de país es obligatorio")]
+        [Required(ErrorMessage = "El código es obligatorio")]
         [Range(1,999,ErrorMessage = "Ingrese un código de país válido")]
-        [DisplayName("Código de País")]
+        [DisplayName("Código")]
         public int CodigoPais { get; set; }
 
-        [Required(ErrorMessage = "El teléfono de país es obligatorio")]
+        [Required(ErrorMessage = "El teléfono es obligatorio")]
         [Phone( ErrorMessage = "Ingrese un teléfono país válido")]
         [DisplayName("Número de teléfono")]
         public string PhoneNumber { get; set; }
