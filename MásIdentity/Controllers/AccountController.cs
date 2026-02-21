@@ -23,7 +23,6 @@ namespace MásIdentity.Controllers
         }
 
         [HttpPost]
-
         public async Task<IActionResult> Registro(RegistroViewModel model)
         {
             if (ModelState.IsValid)
@@ -60,7 +59,6 @@ namespace MásIdentity.Controllers
         }
 
         [HttpGet]
-
         public IActionResult Login()
         {
             return View();
@@ -101,7 +99,14 @@ namespace MásIdentity.Controllers
             }
             return View(model);
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+
+            return RedirectToAction("Index", "Home");
+        }
     }
-
-
 }
