@@ -1,0 +1,157 @@
+﻿@model MásIdentity.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-login {
+        border: none;
+        border-top: 5px solid #007bff;
+        border-radius: 8px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .form-control {
+        padding: 0.6rem 0.75rem;
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        transition: all 0.2s;
+    }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+            border-color: #007bff;
+        }
+
+    .input-validation-error {
+        border-color: #dc3545 !important;
+        background-color: #fff8f8;
+    }
+
+    .field-validation-error {
+        color: #dc3545;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: block;
+        margin-top: 4px;
+    }
+
+    .section-divider {
+        margin: 1.5rem 0 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e9ecef;
+        color: #007bff;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        font-size: 1rem;
+    }
+
+        .section-divider i {
+            margin-right: 10px;
+        }
+
+    .btn-primary-custom {
+        background-color: #007bff;
+        border: none;
+        padding: 0.9rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-primary-custom:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="card card-login shadow-sm">
+
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold">¡Bienvenido!</h2>
+                        <p class="text-muted">Ingresa tus credenciales para acceder</p>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post">
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors.Count > 0)
+                        {
+                            <div class="alert alert-danger py-2 shadow-sm mb-4">
+                                <ul class="mb-0 small">
+                                    <div asp-validation-summary="ModelOnly"></div>
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="section-divider">
+                            <i class="fa-solid fa-right-to-bracket"></i> Acceso
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fa-solid fa-envelope text-muted"></i></span>
+                                <input asp-for="Email" class="form-control" placeholder="ejemplo@correo.com" />
+                            </div>
+                            <span asp-validation-for="Email"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fa-solid fa-lock text-muted"></i></span>
+                                <input asp-for="Password" class="form-control" type="password" placeholder="Contraseña" />
+                            </div>
+                            <span asp-validation-for="Password"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+                            <div class="form-check">
+                                <input asp-for="RememberMe" class="form-check-input" type="checkbox" />
+                                <label asp-for="RememberMe" class="form-check-label text-muted small">
+                                    Recordar sesión
+                                </label>
+                            </div>
+                            <a href="#" class="small text-decoration-none">¿Olvidaste tu contraseña?</a>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-primary-custom text-white">
+                                <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Iniciar Sesión
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card-footer bg-white border-0 py-3 text-center">
+                    <p class="mb-0 small text-muted">¿No tienes una cuenta? <a asp-action="Registro" class="text-primary fw-bold text-decoration-none">Regístrate aquí</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
