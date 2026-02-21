@@ -1,7 +1,7 @@
-﻿using Microsoft.Extensions.Options; // Importante agregar este using
+﻿using Microsoft.Extensions.Options;
 using System.Net;
 using System.Net.Mail;
-using MásIdentity.Models; // Para acceder a tu clase EmailSettings
+using MásIdentity.Models; 
 
 namespace MásIdentity.Services
 {
@@ -9,7 +9,6 @@ namespace MásIdentity.Services
     {
         private readonly EmailSettings _emailSettings;
 
-        // Inyectamos IOptions tipado con tu clase
         public EmailSender(IOptions<EmailSettings> options)
         {
             // Extraemos los valores de configuración directamente

@@ -140,7 +140,7 @@ namespace MásIdentity.Controllers
             {
                 var user = await _userManager.FindByEmailAsync(model.Email);
 
-                if (user != null && await _userManager.IsEmailConfirmedAsync(user))
+                if (user != null)
                 {
                     var token = await _userManager.GeneratePasswordResetTokenAsync(user);
                     var tokenCodificado = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
@@ -176,12 +176,63 @@ namespace MásIdentity.Controllers
         }
 
         [HttpGet]
-        [AllowAnonymous] // Importante que sea anónimo para que todos puedan verla
+        [AllowAnonymous]
         public IActionResult OlvidoContrasenaConfirmacion()
         {
             return View();
         }
-    }
-}
+
+        [HttpGet]
+
+        public IActionResult ResetPassword(string email, string token)
+        {
+            if (email == null || token == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            var model = new ResetPasswordViewModel { Email = email, Token = token };
+            return View(model);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+            {
+                return RedirectToAction("ResetPasswordConfirmacion");
+            }
+
+            var tokenDecodificadoBytes = WebEncoders.Base64UrlDecode(model.Token);
+            var tokenDecodificado = Encoding.UTF8.GetString(tokenDecodificadoBytes);
+
+            var result = await _userManager.ResetPasswordAsync(user, tokenDecodificado, model.Password);
+
+            if (result.Succeeded)
+            {
+                return RedirectToAction("ResetPasswordConfirmacion");
+            }
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(model);
+        }
+
+        [HttpGet]
+
+        public IActionResult ResetPasswordConfirmacion()
+        {
+            return View();
+        }
+
     }
 }
