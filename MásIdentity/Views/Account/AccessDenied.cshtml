@@ -1,0 +1,94 @@
+﻿@{
+    ViewData["Title"] = "Acceso Denegado";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-denied {
+        border: none;
+        border-top: 5px solid #dc3545; /* Línea superior roja indicando error/alerta */
+        border-radius: 8px;
+    }
+
+    .icon-container {
+        font-size: 4.5rem;
+        color: #dc3545;
+        margin-bottom: 1rem;
+        animation: shake 0.5s ease-in-out;
+    }
+
+    .btn-outline-danger-custom {
+        color: #dc3545;
+        border: 2px solid #dc3545;
+        padding: 0.8rem 1.5rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+        .btn-outline-danger-custom:hover {
+            background-color: #dc3545;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+    /* Pequeña animación para que el escudo "tiemble" al cargar */
+    @@keyframes shake {
+        0% {
+            transform: translateX(0);
+        }
+
+        25% {
+            transform: translateX(-5px) rotate(-5deg);
+        }
+
+        50% {
+            transform: translateX(5px) rotate(5deg);
+        }
+
+        75% {
+            transform: translateX(-5px) rotate(-5deg);
+        }
+
+        100% {
+            transform: translateX(0);
+        }
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-6 col-md-8">
+            <div class="card card-denied shadow-sm text-center p-4 p-md-5">
+
+                <div class="icon-container">
+                    <i class="fa-solid fa-shield-cat"></i>
+                </div>
+
+                <h2 class="fw-bold text-dark mb-3">¡Acceso Denegado!</h2>
+
+                <p class="text-muted mb-4">
+                    Lo sentimos, no tienes los permisos necesarios para ver esta página o realizar esta acción.
+                    Si crees que esto es un error, contacta al administrador del sistema.
+                </p>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <button onclick="history.back()" class="btn btn-outline-secondary px-4 py-2 fw-bold">
+                        <i class="fa-solid fa-arrow-left me-2"></i> Volver
+                    </button>
+
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-danger-custom">
+                        <i class="fa-solid fa-house me-2"></i> Ir al Inicio
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
