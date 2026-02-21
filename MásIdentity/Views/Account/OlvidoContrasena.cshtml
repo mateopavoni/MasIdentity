@@ -1,0 +1,137 @@
+﻿@model MásIdentity.Models.OlvidoContrasenaViewModel;
+
+@{
+    ViewData["Title"] = "Recuperar Contraseña";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-forgot {
+        border: none;
+        border-top: 5px solid #17a2b8; /* Usamos un color info/celeste para recuperación */
+        border-radius: 8px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .form-control {
+        padding: 0.6rem 0.75rem;
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        transition: all 0.2s;
+    }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25);
+            border-color: #17a2b8;
+        }
+
+    .input-validation-error {
+        border-color: #dc3545 !important;
+        background-color: #fff8f8;
+    }
+
+    .field-validation-error {
+        color: #dc3545;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: block;
+        margin-top: 4px;
+    }
+
+    .btn-info-custom {
+        background-color: #17a2b8;
+        border: none;
+        padding: 0.9rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-info-custom:hover {
+            background-color: #138496;
+            transform: translateY(-1px);
+        }
+
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        background-color: #e0f3f5;
+        color: #17a2b8;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1.5rem;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center mt-4">
+        <div class="col-lg-5 col-md-7">
+            <div class="card card-forgot shadow-sm">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold">¿Olvidaste tu contraseña?</h3>
+                        <p class="text-muted small px-3">
+                            Ingresa tu correo electrónico y te enviaremos las instrucciones para restablecerla.
+                        </p>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="OlvidoPassword" method="post">
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors.Count > 0)
+                        {
+                            <div class="alert alert-danger py-2 shadow-sm mb-4">
+                                <ul class="mb-0 small">
+                                    <div asp-validation-summary="ModelOnly"></div>
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="mb-4">
+                            <label asp-for="Email" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fa-solid fa-envelope text-muted"></i></span>
+                                <input asp-for="Email" class="form-control" placeholder="ejemplo@correo.com" />
+                            </div>
+                            <span asp-validation-for="Email"></span>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-info-custom text-white">
+                                <i class="fa-solid fa-paper-plane me-2"></i> Enviar enlace de recuperación
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <a asp-action="Login" class="text-muted small text-decoration-none">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Volver al inicio de sesión
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

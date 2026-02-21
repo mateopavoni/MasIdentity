@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using System.Text;
 
 namespace MásIdentity.Controllers
 {
@@ -117,6 +119,51 @@ namespace MásIdentity.Controllers
         [HttpGet]
         [AllowAnonymous]
         public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult OlvidoContrasena()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> OlvidoContrasena(OlvidoContrasenaViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = await _userManager.FindByEmailAsync(model.Email);
+
+                if (user != null || !(await _userManager.IsEmailConfirmedAsync(user)))
+                {
+
+                    var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+                    var tokenCodificado = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+                    var url = Url.Action(
+                        "ResetPassword",
+                        "Account",
+                        new { email = model.Email, token = tokenCodificado },
+                        protocol: Request.Scheme
+                        );
+
+                    TempData["UrlRecuperacion"] = url;
+                }
+
+                return RedirectToAction("OlvidoContrasenaConfirmacion");
+            }
+
+            return View(model);
+        }
+
+        [HttpGet]
+
+        public IActionResult OlvidoContrasenaConfirmacion()
         {
             return View();
         }

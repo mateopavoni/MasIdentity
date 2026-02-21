@@ -1,0 +1,73 @@
+﻿@{
+    ViewData["Title"] = "Confirmación de Recuperación";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-confirmation {
+        border: none;
+        border-top: 5px solid #28a745; /* Línea superior verde indicando éxito */
+        border-radius: 8px;
+    }
+
+    .icon-circle-success {
+        width: 80px;
+        height: 80px;
+        background-color: #e6f4ea;
+        color: #28a745;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 1.5rem;
+    }
+
+    .btn-outline-success-custom {
+        color: #28a745;
+        border: 2px solid #28a745;
+        padding: 0.8rem 1.5rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+        .btn-outline-success-custom:hover {
+            background-color: #28a745;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-6 col-md-8">
+            <div class="card card-confirmation shadow-sm text-center p-4 p-md-5">
+
+                <h2 class="fw-bold text-dark mb-3">Revisa tu bandeja de entrada</h2>
+
+                <p class="text-muted mb-4 px-2">
+                    Si el correo electrónico ingresado coincide con una cuenta en nuestro sistema, te hemos enviado un enlace para restablecer tu contraseña.
+                </p>
+
+                <div class="alert alert-light border small text-start mb-4 text-muted">
+                    <i class="fa-solid fa-circle-info text-info me-2"></i>
+                    <strong>Nota:</strong> Si no recibes el correo en unos minutos, por favor revisa tu carpeta de <em>Spam</em> o <em>Correo no deseado</em>.
+                </div>
+
+                <div class="d-flex justify-content-center">
+                    <a asp-action="Login" class="btn btn-outline-success-custom">
+                        <i class="fa-solid fa-arrow-left me-2"></i> Volver al inicio de sesión
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
