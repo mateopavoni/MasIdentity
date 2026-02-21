@@ -1,4 +1,5 @@
 ﻿using MásIdentity.Models;
+using MásIdentity.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +12,12 @@ namespace MásIdentity.Controllers
     {
         private readonly UserManager<AppUsuarios> _userManager;
         private readonly SignInManager<AppUsuarios> _signInManager;
-
-        public AccountController(UserManager<AppUsuarios> userManager, SignInManager<AppUsuarios> signInManager)
+        private readonly IEmailSender _emailSender;
+        public AccountController(UserManager<AppUsuarios> userManager, SignInManager<AppUsuarios> signInManager, IEmailSender emailSender)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _emailSender = emailSender; // Lo asignamos
         }
 
         [HttpGet]
@@ -138,11 +140,9 @@ namespace MásIdentity.Controllers
             {
                 var user = await _userManager.FindByEmailAsync(model.Email);
 
-                if (user != null || !(await _userManager.IsEmailConfirmedAsync(user)))
+                if (user != null && await _userManager.IsEmailConfirmedAsync(user))
                 {
-
                     var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-
                     var tokenCodificado = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
                     var url = Url.Action(
@@ -150,7 +150,21 @@ namespace MásIdentity.Controllers
                         "Account",
                         new { email = model.Email, token = tokenCodificado },
                         protocol: Request.Scheme
-                        );
+                    );
+
+                    var asunto = "Restablecer Contraseña - Sistema MásIdentity";
+                    var htmlMensaje = $@"
+                        <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e9ecef; border-radius: 8px;'>
+                            <h2 style='color: #17a2b8; text-align: center;'>Recuperación de Contraseña</h2>
+                            <p style='color: #495057; font-size: 16px;'>Hola <strong>{user.Nombre}</strong>,</p>
+                            <p style='color: #495057; font-size: 16px;'>Hemos recibido una solicitud para restablecer la contraseña de tu cuenta. Haz clic en el siguiente botón para crear una nueva:</p>
+                            <div style='text-align: center; margin: 30px 0;'>
+                                <a href='{url}' style='background-color: #17a2b8; color: white; padding: 12px 25px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;'>Restablecer mi contraseña</a>
+                            </div>
+                            <p style='color: #6c757d; font-size: 14px;'>Si no solicitaste este cambio, puedes ignorar este correo de forma segura.</p>
+                        </div>";
+
+                    await _emailSender.SendEmailAsync(model.Email, asunto, htmlMensaje);
 
                     TempData["UrlRecuperacion"] = url;
                 }
@@ -162,10 +176,12 @@ namespace MásIdentity.Controllers
         }
 
         [HttpGet]
-
+        [AllowAnonymous] // Importante que sea anónimo para que todos puedan verla
         public IActionResult OlvidoContrasenaConfirmacion()
         {
             return View();
         }
+    }
+}
     }
 }
