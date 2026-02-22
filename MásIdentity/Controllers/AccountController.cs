@@ -48,8 +48,37 @@ namespace MásIdentity.Controllers
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
+                    // Opcional: Iniciar sesión inmediatamente o esperar a que confirme el correo
                     await _signInManager.SignInAsync(user, isPersistent: false);
-                    return RedirectToAction("Index", "Home");
+
+                    // 1. Generar y codificar el token de confirmación de correo
+                    var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                    var tokenCodificado = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+                    var url = Url.Action(
+                        "ConfirmEmail",
+                        "Account",
+                        new { userId = user.Id, code = tokenCodificado },
+                        protocol: Request.Scheme
+                    );
+
+                    var asunto = "Confirmación de Cuenta - Sistema MásIdentity";
+                    var htmlMensaje = $@"
+                        <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e9ecef; border-radius: 8px;'>
+                            <h2 style='color: #17a2b8; text-align: center;'>¡Bienvenido a MásIdentity!</h2>
+                            <p style='color: #495057; font-size: 16px;'>Hola <strong>{user.Nombre}</strong>,</p>
+                            <p style='color: #495057; font-size: 16px;'>Gracias por registrarte. Para completar tu registro y activar tu cuenta, por favor confirma tu dirección de correo electrónico haciendo clic en el siguiente botón:</p>
+                            <div style='text-align: center; margin: 30px 0;'>
+                                <a href='{url}' style='background-color: #17a2b8; color: white; padding: 12px 25px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px;'>Confirmar mi correo</a>
+                            </div>
+                            <p style='color: #6c757d; font-size: 14px;'>Si no creaste esta cuenta, puedes ignorar este correo de forma segura.</p>
+                        </div>";
+
+                    await _emailSender.SendEmailAsync(model.Email, asunto, htmlMensaje);
+
+                    TempData["UrlConfirmacion"] = url;
+
+                    return RedirectToAction("RegistroConfirmacion");
                 }
                 else
                 {
