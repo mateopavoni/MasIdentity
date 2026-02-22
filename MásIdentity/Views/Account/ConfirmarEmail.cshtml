@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "¡Correo Confirmado!";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-email-confirm {
+        border: none;
+        border-top: 5px solid #28a745;
+        border-radius: 8px;
+    }
+
+    .icon-circle-success {
+        width: 85px;
+        height: 85px;
+        background-color: #e6f4ea;
+        color: #28a745;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.8rem;
+        margin: 0 auto 1.5rem;
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .btn-success-custom {
+        background-color: #28a745;
+        border: none;
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-success-custom:hover {
+            background-color: #218838;
+            transform: translateY(-1px);
+        }
+
+    @@keyframes popIn {
+        0% {
+            transform: scale(0.5);
+            opacity: 0;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-5 col-md-7">
+            <div class="card card-email-confirm shadow-sm text-center p-4 p-md-5">
+
+                <div class="icon-circle-success">
+                    <i class="fa-solid fa-envelope-circle-check"></i>
+                </div>
+
+                <h2 class="fw-bold text-dark mb-3">¡Cuenta Activada!</h2>
+
+                <p class="text-muted mb-4 px-2">
+                    Gracias por confirmar tu dirección de correo electrónico. Tu cuenta ahora está completamente verificada y lista para usarse.
+                </p>
+
+                <div class="alert alert-light border small text-start mb-4 text-muted">
+                    <i class="fa-solid fa-shield-halved text-success me-2"></i>
+                    <strong>Seguridad:</strong> Ahora podrás recuperar tu contraseña fácilmente si la olvidas en el futuro.
+                </div>
+
+                <div class="d-flex justify-content-center mt-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-success-custom text-white">
+                        <i class="fa-solid fa-rocket me-2"></i> Ir al Inicio
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

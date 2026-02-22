@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "Confirmación de Registro";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-registration-confirm {
+        border: none;
+        border-top: 5px solid #007bff;
+        border-radius: 8px;
+    }
+
+    .icon-circle-reg {
+        width: 85px;
+        height: 85px;
+        background-color: #e6f2ff;
+        color: #007bff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.8rem;
+        margin: 0 auto 1.5rem;
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .btn-primary-custom {
+        background-color: #007bff;
+        border: none;
+        padding: 0.8rem 1.5rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-primary-custom:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+    @@keyframes popIn {
+        0% { transform: scale(0.5); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-6 col-md-8">
+            <div class="card card-registration-confirm shadow-sm text-center p-4 p-md-5">
+
+                <div class="icon-circle-reg">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                </div>
+
+                <h2 class="fw-bold text-dark mb-3">¡Registro exitoso!</h2>
+
+                <p class="text-muted mb-4 px-2">
+                    Tu cuenta ha sido creada. Hemos enviado un correo electrónico a tu bandeja de entrada con un enlace para confirmar y activar tu cuenta.
+                </p>
+
+                <div class="alert alert-light border small text-start mb-4 text-muted">
+                    <i class="fa-solid fa-circle-info text-primary me-2"></i>
+                    <strong>Nota:</strong> Si no recibes el correo en los próximos minutos, verifica tu carpeta de <em>Spam</em> o <em>Correo no deseado</em>.
+                </div>
+
+                @if (TempData["UrlConfirmacion"] != null)
+                {
+                    <div class="alert alert-warning text-start mb-4 shadow-sm border-warning">
+                        <h6 class="fw-bold text-dark mb-2">
+                            <i class="fa-solid fa-flask text-warning me-2"></i> Enlace de Prueba (Modo Dev)
+                        </h6>
+                        <p class="small text-muted mb-2">
+                            Puedes usar este enlace directo para simular el clic en el correo:
+                        </p>
+                        <a href="@TempData["UrlConfirmacion"]" class="btn btn-sm btn-warning fw-bold w-100 text-break">
+                            Confirmar Mi Cuenta
+                        </a>
+                    </div>
+                }
+                <div class="d-flex justify-content-center mt-2">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary-custom text-white">
+                        <i class="fa-solid fa-house me-2"></i> Ir al Inicio
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

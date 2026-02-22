@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "Error de Confirmación";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-email-error {
+        border: none;
+        border-top: 5px solid #dc3545;
+        border-radius: 8px;
+    }
+
+    .icon-circle-error {
+        width: 85px;
+        height: 85px;
+        background-color: #fff5f5;
+        color: #dc3545;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.8rem;
+        margin: 0 auto 1.5rem;
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .btn-danger-custom {
+        background-color: #dc3545;
+        border: none;
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-danger-custom:hover {
+            background-color: #c82333;
+            transform: translateY(-1px);
+        }
+
+    @@keyframes popIn {
+        0% {
+            transform: scale(0.5);
+            opacity: 0;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-5 col-md-7">
+            <div class="card card-email-error shadow-sm text-center p-4 p-md-5">
+
+                <div class="icon-circle-error">
+                    <i class="fa-solid fa-link-slash"></i>
+                </div>
+
+                <h2 class="fw-bold text-dark mb-3">Enlace no válido</h2>
+
+                <p class="text-muted mb-4 px-2">
+                    No pudimos confirmar tu correo electrónico. Es posible que el enlace haya expirado, esté mal copiado o tu cuenta ya haya sido confirmada anteriormente.
+                </p>
+
+                <div class="alert alert-light border small text-start mb-4 text-muted">
+                    <i class="fa-solid fa-lightbulb text-warning me-2"></i>
+                    <strong>Sugerencia:</strong> Intenta iniciar sesión. Si tu cuenta no está confirmada, el sistema te lo indicará.
+                </div>
+
+                <div class="d-flex justify-content-center mt-2">
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-danger-custom text-white">
+                        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Ir a Iniciar Sesión
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

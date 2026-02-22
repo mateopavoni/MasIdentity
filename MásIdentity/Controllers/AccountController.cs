@@ -48,10 +48,7 @@ namespace MásIdentity.Controllers
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-                    // Opcional: Iniciar sesión inmediatamente o esperar a que confirme el correo
-                    await _signInManager.SignInAsync(user, isPersistent: false);
 
-                    // 1. Generar y codificar el token de confirmación de correo
                     var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                     var tokenCodificado = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
@@ -90,6 +87,31 @@ namespace MásIdentity.Controllers
             }
             return View(model);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> ConfirmarEmail(string userId, string token)
+        {
+            if(userId == null || token == null)
+            {
+                return RedirectToAction("Error", "Home"); 
+            }
+
+            var usuario = await _userManager.FindByIdAsync(userId);
+
+            if(usuario == null)
+            {
+                return NotFound("No se encontró el usuario");
+            }
+
+            var tokenDecodificado = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
+
+            var resultado = await _userManager.ConfirmEmailAsync(usuario, tokenDecodificado);
+
+            if (resultado.Succeeded) return View("ConfirmarEmail");
+
+            return View();
+        }
+
 
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
