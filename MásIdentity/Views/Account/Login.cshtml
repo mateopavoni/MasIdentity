@@ -78,6 +78,48 @@
             background-color: #0056b3;
             transform: translateY(-1px);
         }
+
+    /* --- NUEVOS ESTILOS PARA FACEBOOK Y DIVISOR EXTERNO --- */
+    .divider-text {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 1.5rem 0;
+        color: #6c757d;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+        .divider-text::before,
+        .divider-text::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .divider-text::before {
+            margin-right: .5em;
+        }
+
+        .divider-text::after {
+            margin-left: .5em;
+        }
+
+    .btn-facebook {
+        background-color: #1877F2;
+        color: white;
+        border: none;
+        padding: 0.9rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-facebook:hover {
+            background-color: #166fe5;
+            color: white;
+            transform: translateY(-1px);
+        }
 </style>
 
 <div class="container py-5">
@@ -93,6 +135,7 @@
 
                     <form asp-controller="Account" asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post">
                         <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
                         @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors.Count > 0)
                         {
                             <div class="alert alert-danger py-2 shadow-sm mb-4">
@@ -140,6 +183,17 @@
                             </button>
                         </div>
                     </form>
+
+                    <div class="divider-text">O inicia sesión con</div>
+
+                    <form asp-controller="Account" asp-action="LoginExterno" asp-route-provider="Facebook" method="post">
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-facebook" name="provider" value="Facebook" title="Inicia sesión usando tu cuenta de Facebook">
+                                <i class="fa-brands fa-facebook-f me-2"></i> Facebook
+                            </button>
+                        </div>
+                    </form>
+
                 </div>
 
                 <div class="card-footer bg-white border-0 py-3 text-center">
