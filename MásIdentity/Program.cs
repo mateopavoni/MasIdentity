@@ -13,6 +13,15 @@ builder.Services.AddIdentity<AppUsuarios, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services.AddAuthentication().
+    AddFacebook(opciones =>
+    {
+        opciones.AppId = builder.Configuration["Authentication:Facebook:AppId"];
+        opciones.AppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
+
+        opciones.AccessDeniedPath = "/Account/Login";
+    });
+
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 
 builder.Services.AddTransient<IEmailSender, EmailSender>();

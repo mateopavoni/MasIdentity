@@ -21,8 +21,9 @@ namespace MásIdentity.Models
         [DataType(DataType.Password)]
         [Compare("Password", ErrorMessage = "Las contraseñas no coinciden")]
         [DisplayName("Confirmar contraseña")]
-        public string ConfirmPassword { get; set;
-
-
+        public string ConfirmPassword
+        {
+            get; set;
+        }
     }
 }
