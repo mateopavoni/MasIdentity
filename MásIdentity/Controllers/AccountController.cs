@@ -48,7 +48,6 @@ namespace MásIdentity.Controllers
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-
                     var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                     var tokenCodificado = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
@@ -89,6 +88,12 @@ namespace MásIdentity.Controllers
         }
 
         [HttpGet]
+        public IActionResult RegistroConfirmacion()
+        {
+            return View();
+        }
+
+        [HttpGet]
         public async Task<IActionResult> ConfirmarEmail(string userId, string token)
         {
             if(userId == null || token == null)
@@ -109,7 +114,7 @@ namespace MásIdentity.Controllers
 
             if (resultado.Succeeded) return View("ConfirmarEmail");
 
-            return View();
+            return View("ErrorConfirmarEmail");
         }
 
 
@@ -129,6 +134,14 @@ namespace MásIdentity.Controllers
 
             if (ModelState.IsValid)
             {
+                var user = await _userManager.FindByEmailAsync(model.Email);
+
+                if (user != null && !await _userManager.IsEmailConfirmedAsync(user))
+                {
+                    ModelState.AddModelError(string.Empty, "Debes confirmar tu correo electrónico antes de poder iniciar sesión. Revisa tu bandeja de entrada.");
+                    return View(model);
+                }
+
                 var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
 
                 if (result.Succeeded)
