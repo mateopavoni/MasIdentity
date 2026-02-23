@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using QRCoder;
 using System.Security.Claims;
 using System.Text;
 
@@ -432,28 +433,44 @@ namespace MásIdentity.Controllers
 
             var email = await _userManager.GetEmailAsync(user);
 
-            string emisorUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode("MásIdentity");
-            string emailUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode(email);
+            string qrCodeUri = GenerarUriOTP(email, clave);
 
-            string qrCodeUri = $"otpauth://totp/{emisorUrlEncoded}:{emailUrlEncoded}?secret={clave}&issuer={emisorUrlEncoded}&digits=6";
+            string qrImagenBase64 = GenerarImagenQR(qrCodeUri);
 
             var model = new AutentificacionDosFactoresViewModel
             {
                 ClaveSecreta = FormatearClave(clave),
-                CodigoQR = qrCodeUri
+                CodigoQR = qrImagenBase64
             };
 
             return View(model);
         }
+
         private string FormatearClave(string clave)
         {
-            if (string.IsNullOrWhiteSpace(clave))
-            {
-                return string.Empty;
-            }
+            if (string.IsNullOrWhiteSpace(clave)) return string.Empty;
 
             return string.Join(" ", Enumerable.Range(0, clave.Length / 4)
                                 .Select(i => clave.Substring(i * 4, 4)));
+        }
+
+        private string GenerarUriOTP(string email, string claveSecreta)
+        {
+            string emisorUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode("MásIdentity");
+            string emailUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode(email);
+
+            return $"otpauth://totp/{emisorUrlEncoded}:{emailUrlEncoded}?secret={claveSecreta}&issuer={emisorUrlEncoded}&digits=6";
+        }
+
+        private string GenerarImagenQR(string textoUri)
+        {
+            using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
+            using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(textoUri, QRCodeGenerator.ECCLevel.Q))
+            using (PngByteQRCode qrCode = new PngByteQRCode(qrCodeData))
+            {
+                byte[] qrCodeImage = qrCode.GetGraphic(20);
+                return $"data:image/png;base64,{Convert.ToBase64String(qrCodeImage)}";
+            }
         }
 
     }

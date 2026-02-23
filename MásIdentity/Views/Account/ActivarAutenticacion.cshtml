@@ -10,21 +10,21 @@
             <div class="card shadow-sm border-0 border-top border-primary border-5">
                 <div class="card-body p-5">
                     <h2 class="fw-bold text-center mb-4"><i class="fa-solid fa-shield-halved text-primary me-2"></i> Proteger mi cuenta</h2>
-                    
+
                     <p class="text-muted text-center mb-5">
                         Para usar una aplicación de autenticación (como Google Authenticator o Microsoft Authenticator), sigue estos pasos:
                     </p>
 
                     <div class="row align-items-center mb-5">
                         <div class="col-md-5 text-center mb-4 mb-md-0">
-                            <div id="qrCode" class="d-inline-block border p-2 rounded bg-white shadow-sm"></div>
+                            <img src="@Model.CodigoQR" alt="Código QR para 2FA" class="img-fluid border p-2 rounded bg-white shadow-sm" style="max-width: 220px;" />
                         </div>
                         <div class="col-md-7">
                             <h5 class="fw-bold">Paso 1: Escanea el código</h5>
                             <p class="text-muted small">
                                 Abre tu aplicación de autenticación y escanea el código QR que aparece a la izquierda.
                             </p>
-                            
+
                             <hr />
 
                             <h5 class="fw-bold">¿No puedes escanear el QR?</h5>
@@ -77,16 +77,4 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script type="text/javascript">
-        // Le pasamos la URL del modelo (Model.CodigoQR) a la librería de Javascript
-        new QRCode(document.getElementById("qrCode"), {
-            text: "@Html.Raw(Model.CodigoQR)",
-            width: 200,
-            height: 200,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
-        });
-    </script>
-}
+    }
