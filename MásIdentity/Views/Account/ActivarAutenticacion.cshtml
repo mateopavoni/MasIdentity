@@ -1,0 +1,92 @@
+﻿@model MásIdentity.Models.AutentificacionDosFactoresViewModel
+
+@{
+    ViewData["Title"] = "Configurar Autenticación de Dos Factores";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 border-top border-primary border-5">
+                <div class="card-body p-5">
+                    <h2 class="fw-bold text-center mb-4"><i class="fa-solid fa-shield-halved text-primary me-2"></i> Proteger mi cuenta</h2>
+                    
+                    <p class="text-muted text-center mb-5">
+                        Para usar una aplicación de autenticación (como Google Authenticator o Microsoft Authenticator), sigue estos pasos:
+                    </p>
+
+                    <div class="row align-items-center mb-5">
+                        <div class="col-md-5 text-center mb-4 mb-md-0">
+                            <div id="qrCode" class="d-inline-block border p-2 rounded bg-white shadow-sm"></div>
+                        </div>
+                        <div class="col-md-7">
+                            <h5 class="fw-bold">Paso 1: Escanea el código</h5>
+                            <p class="text-muted small">
+                                Abre tu aplicación de autenticación y escanea el código QR que aparece a la izquierda.
+                            </p>
+                            
+                            <hr />
+
+                            <h5 class="fw-bold">¿No puedes escanear el QR?</h5>
+                            <p class="text-muted small mb-1">
+                                Ingresa esta clave manualmente en la aplicación:
+                            </p>
+                            <kbd class="fs-5 px-3 py-2 bg-light text-dark border d-inline-block">@Model.ClaveSecreta</kbd>
+                        </div>
+                    </div>
+
+                    <div class="bg-light p-4 rounded mb-4 border">
+                        <h5 class="fw-bold">Paso 2: Verifica tu configuración</h5>
+                        <p class="text-muted small">
+                            Una vez que hayas escaneado el código QR o ingresado la clave, tu aplicación te dará un código de 6 dígitos. Ingrésalo abajo para confirmar que todo funciona bien.
+                        </p>
+
+                        <form asp-controller="Account" asp-action="ActivarAutenticacion" method="post">
+                            <input type="hidden" asp-for="ClaveSecreta" />
+                            <input type="hidden" asp-for="CodigoQR" />
+
+                            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors.Count > 0)
+                            {
+                                <div class="alert alert-danger py-2 small">
+                                    <div asp-validation-summary="ModelOnly"></div>
+                                </div>
+                            }
+
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="form-group mb-3">
+                                        <label asp-for="CodigoVerificacion" class="form-label fw-bold">Código de verificación</label>
+                                        <input asp-for="CodigoVerificacion" class="form-control form-control-lg text-center fw-bold tracking-widest" autocomplete="off" placeholder="123456" maxlength="6" />
+                                        <span asp-validation-for="CodigoVerificacion" class="text-danger small fw-bold"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end mb-3">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">Verificar</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script type="text/javascript">
+        // Le pasamos la URL del modelo (Model.CodigoQR) a la librería de Javascript
+        new QRCode(document.getElementById("qrCode"), {
+            text: "@Html.Raw(Model.CodigoQR)",
+            width: 200,
+            height: 200,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    </script>
+}

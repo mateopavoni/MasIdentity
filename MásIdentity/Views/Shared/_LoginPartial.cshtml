@@ -9,10 +9,16 @@
     {
         var currentUser = await UserManager.GetUserAsync(User);
 
-        <li class="nav-item">
-            <span class="nav-link text-primary fw-bold">
+        <li class="nav-item d-flex align-items-center">
+            <span class="nav-link text-primary fw-bold mb-0">
                 ¡Hola, @(currentUser?.Nombre ?? User.Identity?.Name)!
             </span>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Account" asp-action="ActivarAutenticacion" title="Configurar Seguridad 2FA">
+                <i class="fa-solid fa-shield-halved text-success"></i> Seguridad 2FA
+            </a>
         </li>
 
         <li class="nav-item">
