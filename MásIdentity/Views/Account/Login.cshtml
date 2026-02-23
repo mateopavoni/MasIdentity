@@ -79,7 +79,7 @@
             transform: translateY(-1px);
         }
 
-    /* --- NUEVOS ESTILOS PARA FACEBOOK Y DIVISOR EXTERNO --- */
+    /* --- ESTILOS PARA REDES SOCIALES --- */
     .divider-text {
         display: flex;
         align-items: center;
@@ -117,6 +117,23 @@
 
         .btn-facebook:hover {
             background-color: #166fe5;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+    /* NUEVO: Estilo para el botón de Google */
+    .btn-google {
+        background-color: #ea4335; /* Rojo de Google */
+        color: white;
+        border: none;
+        padding: 0.9rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-google:hover {
+            background-color: #c5221f;
             color: white;
             transform: translateY(-1px);
         }
@@ -186,10 +203,14 @@
 
                     <div class="divider-text">O inicia sesión con</div>
 
-                    <form asp-controller="Account" asp-action="LoginExterno" asp-route-provider="Facebook" method="post">
-                        <div class="d-grid">
+                    <form asp-controller="Account" asp-action="LoginExterno" method="post">
+                        <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-facebook" name="provider" value="Facebook" title="Inicia sesión usando tu cuenta de Facebook">
                                 <i class="fa-brands fa-facebook-f me-2"></i> Facebook
+                            </button>
+
+                            <button type="submit" class="btn btn-google" name="provider" value="Google" title="Inicia sesión usando tu cuenta de Google">
+                                <i class="fa-brands fa-google me-2"></i> Google
                             </button>
                         </div>
                     </form>
