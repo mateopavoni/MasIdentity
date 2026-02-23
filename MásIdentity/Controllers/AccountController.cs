@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using System.Security.Claims;
 using System.Text;
 
 namespace MásIdentity.Controllers
@@ -96,14 +97,14 @@ namespace MásIdentity.Controllers
         [HttpGet]
         public async Task<IActionResult> ConfirmarEmail(string userId, string token)
         {
-            if(userId == null || token == null)
+            if (userId == null || token == null)
             {
-                return RedirectToAction("Error", "Home"); 
+                return RedirectToAction("Error", "Home");
             }
 
             var usuario = await _userManager.FindByIdAsync(userId);
 
-            if(usuario == null)
+            if (usuario == null)
             {
                 return NotFound("No se encontró el usuario");
             }
@@ -296,6 +297,57 @@ namespace MásIdentity.Controllers
         public IActionResult ResetPasswordConfirmacion()
         {
             return View();
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public IActionResult LoginExterno(string provider, string? returnUrl = null)
+        {
+            var redirectUrl = Url.Action("CallbackLoginExterno", "Account", new { ReturnUrl = returnUrl });
+
+            var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+
+            return Challenge(properties, provider);
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> CallbackLoginExterno(string returnUrl = null, string remoteError = null)
+        {
+            if (remoteError != null)
+            {
+                ModelState.AddModelError(string.Empty, $"Error del proveedor externo: {remoteError}");
+                return View("Login");
+            }
+
+            var info = await _signInManager.GetExternalLoginInfoAsync();
+            if (info == null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+
+            if (result.Succeeded)
+            {
+                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (result.IsLockedOut)
+            {
+                return View("Lockout");
+            }
+            else
+            {
+                ViewData["ReturnUrl"] = returnUrl;
+                ViewData["ProveedorMostrar"] = info.ProviderDisplayName;
+
+                var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+
+                return View("ConfirmacionLoginExterno", new ConfirmarAccesoExternoViewModel  { Email = email, ReturnUrl = returnUrl });
+            }
         }
 
     }
