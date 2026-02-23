@@ -415,5 +415,46 @@ namespace MásIdentity.Controllers
             return LocalRedirect(model.ReturnUrl ?? "/");
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ActivarAutenticacion()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null) return RedirectToAction("Login");
+
+            var clave = await _userManager.GetAuthenticatorKeyAsync(user);
+
+            if (string.IsNullOrEmpty(clave))
+            {
+                await _userManager.ResetAuthenticatorKeyAsync(user);
+                clave = await _userManager.GetAuthenticatorKeyAsync(user);
+            }
+
+            var email = await _userManager.GetEmailAsync(user);
+
+            string emisorUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode("MásIdentity");
+            string emailUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode(email);
+
+            string qrCodeUri = $"otpauth://totp/{emisorUrlEncoded}:{emailUrlEncoded}?secret={clave}&issuer={emisorUrlEncoded}&digits=6";
+
+            var model = new AutentificacionDosFactoresViewModel
+            {
+                ClaveSecreta = FormatearClave(clave),
+                CodigoQR = qrCodeUri
+            };
+
+            return View(model);
+        }
+        private string FormatearClave(string clave)
+        {
+            if (string.IsNullOrWhiteSpace(clave))
+            {
+                return string.Empty;
+            }
+
+            return string.Join(" ", Enumerable.Range(0, clave.Length / 4)
+                                .Select(i => clave.Substring(i * 4, 4)));
+        }
+
     }
 }
