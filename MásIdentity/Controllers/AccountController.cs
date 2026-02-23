@@ -299,7 +299,7 @@ namespace MásIdentity.Controllers
             return View();
         }
 
-        [HttpGet]
+        [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public IActionResult LoginExterno(string provider, string? returnUrl = null)
@@ -348,6 +348,71 @@ namespace MásIdentity.Controllers
 
                 return View("ConfirmacionLoginExterno", new ConfirmarAccesoExternoViewModel  { Email = email, ReturnUrl = returnUrl });
             }
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmacionLoginExterno(ConfirmarAccesoExternoViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            var info = await _signInManager.GetExternalLoginInfoAsync();
+
+            if (info == null)
+            {
+                TempData["Error"] = "No se pudo obtener la información del acceso externo";
+                return RedirectToAction("Login");
+            }
+
+            var nombreFacebook = info.Principal.FindFirstValue(ClaimTypes.Name);
+
+            var usuario = new AppUsuarios
+            {
+                UserName = model.Email,
+                Email = model.Email,
+                EmailConfirmed = true,
+
+                Nombre = !string.IsNullOrEmpty(nombreFacebook) ? nombreFacebook : model.Email.Split('@')[0],
+
+                Url = "Sin especificar",
+                CodigoPais = 0,             
+                PhoneNumber = "0000000000", 
+                Pais = "Sin especificar",
+                Ciudad = "Sin especificar",
+                Direccion = "Sin especificar",
+                FechaDeNacimiento = DateTime.UtcNow.Date,
+                Estado = true 
+            };
+
+            var crear = await _userManager.CreateAsync(usuario);
+
+            if (!crear.Succeeded)
+            {
+                foreach (var error in crear.Errors)
+                {
+                    ModelState.AddModelError("", error.Description);
+                }
+
+                return View(model);
+            }
+
+            // Vinculamos la cuenta local recién creada con el proveedor (Facebook)
+            var resultado = await _userManager.AddLoginAsync(usuario, info);
+
+            if (!resultado.Succeeded)
+            {
+                foreach (var error in resultado.Errors)
+                {
+                    ModelState.AddModelError("", error.Description);
+                }
+
+                return View(model);
+            }
+
+            await _signInManager.SignInAsync(usuario, isPersistent: false);
+
+            return LocalRedirect(model.ReturnUrl ?? "/");
         }
 
     }

@@ -1,0 +1,105 @@
+﻿@model MásIdentity.Models.ConfirmarAccesoExternoViewModel
+
+@{
+    ViewData["Title"] = "Confirmar Registro";
+    var proveedor = ViewData["ProveedorMostrar"]?.ToString() ?? "Red Social";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-confirm {
+        border: none;
+        border-top: 5px solid #1877F2;
+        border-radius: 8px;
+    }
+
+    .btn-facebook-custom {
+        background-color: #1877F2;
+        border: none;
+        padding: 0.9rem;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+
+        .btn-facebook-custom:hover {
+            background-color: #166fe5;
+        }
+
+    .icon-social {
+        width: 70px;
+        height: 70px;
+        background-color: #e7f1fd;
+        color: #1877F2;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1.5rem;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center mt-4">
+        <div class="col-lg-5 col-md-7">
+            <div class="card card-confirm shadow-sm">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <div class="icon-social">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </div>
+                        <h3 class="fw-bold">Vincular cuenta</h3>
+                        <p class="text-muted small px-2 mt-2">
+                            Te has autenticado con <strong>@proveedor</strong>.
+                            Confirma tu correo para completar el registro en MásIdentity.
+                        </p>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="ConfirmacionLoginExterno" asp-route-returnurl="@Model.ReturnUrl" method="post">
+
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""]?.Errors.Count > 0)
+                        {
+                            <div class="alert alert-danger py-2 shadow-sm mb-4">
+                                <ul class="mb-0 small">
+                                    <div asp-validation-summary="ModelOnly"></div>
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="mb-4">
+                            <label asp-for="Email" class="form-label fw-bold text-secondary">Correo electrónico</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="fa-solid fa-envelope text-muted"></i></span>
+                                <input asp-for="Email" class="form-control" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small fw-bold mt-1 d-block"></span>
+                        </div>
+
+                        <div class="d-grid mb-2">
+                            <button type="submit" class="btn btn-facebook-custom text-white">
+                                <i class="fa-solid fa-user-check me-2"></i> Completar Registro
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
