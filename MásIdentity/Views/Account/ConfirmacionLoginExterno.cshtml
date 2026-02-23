@@ -3,6 +3,26 @@
 @{
     ViewData["Title"] = "Confirmar Registro";
     var proveedor = ViewData["ProveedorMostrar"]?.ToString() ?? "Red Social";
+
+    string colorPrincipal = "#007bff";
+    string colorHover = "#0056b3";
+    string colorFondoIcono = "#e7f1fd";
+    string iconoClase = "fa-solid fa-user";
+
+    if (proveedor.Equals("Facebook", StringComparison.OrdinalIgnoreCase))
+    {
+        colorPrincipal = "#1877F2"; // Azul Facebook
+        colorHover = "#166fe5";
+        colorFondoIcono = "#e7f1fd";
+        iconoClase = "fa-brands fa-facebook-f";
+    }
+    else if (proveedor.Equals("Google", StringComparison.OrdinalIgnoreCase))
+    {
+        colorPrincipal = "#ea4335"; 
+        colorHover = "#c5221f";
+        colorFondoIcono = "#fce8e6"; 
+        iconoClase = "fa-brands fa-google";
+    }
 }
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -15,12 +35,12 @@
 
     .card-confirm {
         border: none;
-        border-top: 5px solid #1877F2;
+        border-top: 5px solid @colorPrincipal;
         border-radius: 8px;
     }
 
-    .btn-facebook-custom {
-        background-color: #1877F2;
+    .btn-provider-custom {
+        background-color: @colorPrincipal;
         border: none;
         padding: 0.9rem;
         font-weight: 600;
@@ -28,21 +48,26 @@
         transition: background 0.2s;
     }
 
-        .btn-facebook-custom:hover {
-            background-color: #166fe5;
+        .btn-provider-custom:hover {
+            background-color: @colorHover;
         }
 
     .icon-social {
         width: 70px;
         height: 70px;
-        background-color: #e7f1fd;
-        color: #1877F2;
+        background-color: @colorFondoIcono;
+        color: @colorPrincipal;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 2rem;
         margin: 0 auto 1.5rem;
+    }
+
+    .form-control:focus {
+        border-color: @colorPrincipal;
+        box-shadow: 0 0 0 0.2rem @(colorPrincipal) 40; /* El '40' al final le da transparencia al borde */
     }
 </style>
 
@@ -54,7 +79,7 @@
 
                     <div class="text-center mb-4">
                         <div class="icon-social">
-                            <i class="fa-brands fa-facebook-f"></i>
+                            <i class="@iconoClase"></i>
                         </div>
                         <h3 class="fw-bold">Vincular cuenta</h3>
                         <p class="text-muted small px-2 mt-2">
@@ -86,7 +111,7 @@
                         </div>
 
                         <div class="d-grid mb-2">
-                            <button type="submit" class="btn btn-facebook-custom text-white">
+                            <button type="submit" class="btn btn-provider-custom text-white">
                                 <i class="fa-solid fa-user-check me-2"></i> Completar Registro
                             </button>
                         </div>
