@@ -18,7 +18,7 @@ namespace MásIdentity.Controllers
         {
             _userManager = userManager;
             _signInManager = signInManager;
-            _emailSender = emailSender; // Lo asignamos
+            _emailSender = emailSender;
         }
 
         [HttpGet]

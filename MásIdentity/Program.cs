@@ -22,6 +22,17 @@ builder.Services.AddAuthentication().
         opciones.AccessDeniedPath = "/Account/Login";
     });
 
+builder.Services.AddAuthentication().
+    AddGoogle(opciones =>
+    {
+        opciones.ClientId = builder.Configuration["Authentication:Google:ClientId"];
+        opciones.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+
+        opciones.AccessDeniedPath = "/Account/Login";
+
+        opciones.CallbackPath = "/signin-google";
+    });
+
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 
 builder.Services.AddTransient<IEmailSender, EmailSender>();
