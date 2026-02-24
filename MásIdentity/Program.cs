@@ -1,6 +1,7 @@
 using MásIdentity.Datos;
 using MásIdentity.Models;
 using MásIdentity.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,6 +42,12 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.ExpireTimeSpan = TimeSpan.FromDays(14);
     options.SlidingExpiration = true;
+
+
+    options.Events = new CookieAuthenticationEvents
+    {
+        OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync
+    }
 
     options.LoginPath = "/Account/Login";
     options.LogoutPath = "/Account/Logout";
