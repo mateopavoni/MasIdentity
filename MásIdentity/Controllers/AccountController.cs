@@ -347,7 +347,7 @@ namespace MásIdentity.Controllers
 
                 var email = info.Principal.FindFirstValue(ClaimTypes.Email);
 
-                return View("ConfirmacionLoginExterno", new ConfirmarAccesoExternoViewModel  { Email = email, ReturnUrl = returnUrl });
+                return View("ConfirmacionLoginExterno", new ConfirmarAccesoExternoViewModel { Email = email, ReturnUrl = returnUrl });
             }
         }
 
@@ -377,13 +377,13 @@ namespace MásIdentity.Controllers
                 Nombre = !string.IsNullOrEmpty(nombreFacebook) ? nombreFacebook : model.Email.Split('@')[0],
 
                 Url = "Sin especificar",
-                CodigoPais = 0,             
-                PhoneNumber = "0000000000", 
+                CodigoPais = 0,
+                PhoneNumber = "0000000000",
                 Pais = "Sin especificar",
                 Ciudad = "Sin especificar",
                 Direccion = "Sin especificar",
                 FechaDeNacimiento = DateTime.UtcNow.Date,
-                Estado = true 
+                Estado = true
             };
 
             var crear = await _userManager.CreateAsync(usuario);
@@ -471,6 +471,72 @@ namespace MásIdentity.Controllers
                 byte[] qrCodeImage = qrCode.GetGraphic(20);
                 return $"data:image/png;base64,{Convert.ToBase64String(qrCodeImage)}";
             }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ActivarAutenticacion(AutentificacionDosFactoresViewModel model)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Login");
+
+            if (!ModelState.IsValid)
+            {
+                await CargarDatosAutenticacionAsync(user, model);
+                return View(model);
+            }
+
+            var codigoLimpio = model.CodigoVerificacion.Replace(" ", string.Empty).Replace("-", string.Empty);
+
+            var esValido = await _userManager.VerifyTwoFactorTokenAsync(
+                user,
+                _userManager.Options.Tokens.AuthenticatorTokenProvider,
+                codigoLimpio);
+
+            if (!esValido)
+            {
+                ModelState.AddModelError("CodigoVerificacion", "El código de verificación es inválido. Inténtalo de nuevo.");
+
+                await CargarDatosAutenticacionAsync(user, model);
+
+                return View(model); 
+            }
+
+            await _userManager.SetTwoFactorEnabledAsync(user, true);
+
+            var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
+
+            TempData["RecoveryCodes"] = recoveryCodes.ToArray();
+            TempData["Exito"] = "La Autenticación de Dos Factores ha sido activada correctamente en tu cuenta.";
+
+            return RedirectToAction("AutenticacionActivada");
+        }
+
+        private async Task CargarDatosAutenticacionAsync(AppUsuarios user, AutentificacionDosFactoresViewModel model)
+        {
+            var clave = await _userManager.GetAuthenticatorKeyAsync(user);
+            var email = await _userManager.GetEmailAsync(user);
+
+            string qrCodeUri = GenerarUriOTP(email, clave);
+            string qrImagenBase64 = GenerarImagenQR(qrCodeUri);
+
+            model.ClaveSecreta = FormatearClave(clave);
+            model.CodigoQR = qrImagenBase64;
+        }
+
+        [HttpGet]
+        public IActionResult AutenticacionConfirmada()
+        {
+            // Recuperamos los códigos de la memoria temporal
+            var recoveryCodes = TempData["RecoveryCodes"] as string[];
+
+            // Si alguien intenta entrar a esta URL directamente sin haber configurado el 2FA, lo mandamos al Home
+            if (recoveryCodes == null)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            return View(recoveryCodes);
         }
 
     }
