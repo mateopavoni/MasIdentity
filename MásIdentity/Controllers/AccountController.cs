@@ -10,6 +10,7 @@ using System.Text;
 
 namespace MásIdentity.Controllers
 {
+    [Authorize]
     public class AccountController : Controller
     {
         private readonly UserManager<AppUsuarios> _userManager;
@@ -26,12 +27,14 @@ namespace MásIdentity.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous] 
         public IActionResult Registro()
         {
             return View();
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> Registro(RegistroViewModel model)
         {
             if (ModelState.IsValid)
@@ -96,12 +99,14 @@ namespace MásIdentity.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous] 
         public IActionResult RegistroConfirmacion()
         {
             return View();
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> ConfirmarEmail(string userId, string token)
         {
             if (userId == null || token == null)
@@ -127,6 +132,7 @@ namespace MásIdentity.Controllers
 
 
         [HttpGet]
+        [AllowAnonymous] 
         public IActionResult Login(string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
@@ -134,7 +140,7 @@ namespace MásIdentity.Controllers
         }
 
         [HttpPost]
-        [AllowAnonymous]
+        [AllowAnonymous] 
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model, string returnUrl = null)
         {
@@ -182,34 +188,15 @@ namespace MásIdentity.Controllers
             return View(model);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Logout(string? returnUrl = null)
-        {
-            await _signInManager.SignOutAsync();
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-            {
-                return Redirect(returnUrl);
-            }
-
-            return RedirectToAction("Index", "Home");
-        }
-
         [HttpGet]
-        [AllowAnonymous]
-        public IActionResult AccessDenied()
-        {
-            return View();
-        }
-
-        [HttpGet]
+        [AllowAnonymous] 
         public IActionResult OlvidoContrasena()
         {
             return View();
         }
 
         [HttpPost]
-        [AllowAnonymous]
+        [AllowAnonymous] 
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> OlvidoContrasena(OlvidoContrasenaViewModel model)
         {
@@ -260,7 +247,7 @@ namespace MásIdentity.Controllers
         }
 
         [HttpGet]
-
+        [AllowAnonymous]
         public IActionResult ResetPassword(string email, string token)
         {
             if (email == null || token == null)
@@ -305,7 +292,7 @@ namespace MásIdentity.Controllers
         }
 
         [HttpGet]
-
+        [AllowAnonymous]
         public IActionResult ResetPasswordConfirmacion()
         {
             return View();
@@ -409,7 +396,6 @@ namespace MásIdentity.Controllers
                 return View(model);
             }
 
-            // Vinculamos la cuenta local recién creada con el proveedor (Facebook)
             var resultado = await _userManager.AddLoginAsync(usuario, info);
 
             if (!resultado.Succeeded)
@@ -425,6 +411,84 @@ namespace MásIdentity.Controllers
             await _signInManager.SignInAsync(usuario, isPersistent: false);
 
             return LocalRedirect(model.ReturnUrl ?? "/");
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> VerificarCodigo2FA(bool recordarMe, string returnUrl = null)
+        {
+            var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
+
+            if (user == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            var model = new Login2FAViewModel
+            {
+                RecordarMe = recordarMe,
+                ReturnUrl = returnUrl
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerificarCodigo2FA(Login2FAViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var codigoLimpio = model.Codigo.Replace(" ", string.Empty).Replace("-", string.Empty);
+
+            var result = await _signInManager.TwoFactorAuthenticatorSignInAsync(
+                codigoLimpio,
+                model.RecordarMe,
+                model.RecordarDispositivo);
+
+            if (result.Succeeded)
+            {
+                if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+                {
+                    return Redirect(model.ReturnUrl);
+                }
+
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (result.IsLockedOut)
+            {
+                return View("Lockout");
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, "El código de autenticación es inválido o ha expirado.");
+                return View(model);
+            }
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout(string? returnUrl = null)
+        {
+            await _signInManager.SignOutAsync();
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpGet]
@@ -455,33 +519,6 @@ namespace MásIdentity.Controllers
             };
 
             return View(model);
-        }
-
-        private string FormatearClave(string clave)
-        {
-            if (string.IsNullOrWhiteSpace(clave)) return string.Empty;
-
-            return string.Join(" ", Enumerable.Range(0, clave.Length / 4)
-                                .Select(i => clave.Substring(i * 4, 4)));
-        }
-
-        private string GenerarUriOTP(string email, string claveSecreta)
-        {
-            string emisorUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode("MásIdentity");
-            string emailUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode(email);
-
-            return $"otpauth://totp/{emisorUrlEncoded}:{emailUrlEncoded}?secret={claveSecreta}&issuer={emisorUrlEncoded}&digits=6";
-        }
-
-        private string GenerarImagenQR(string textoUri)
-        {
-            using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
-            using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(textoUri, QRCodeGenerator.ECCLevel.Q))
-            using (PngByteQRCode qrCode = new PngByteQRCode(qrCodeData))
-            {
-                byte[] qrCodeImage = qrCode.GetGraphic(20);
-                return $"data:image/png;base64,{Convert.ToBase64String(qrCodeImage)}";
-            }
         }
 
         [HttpPost]
@@ -546,64 +583,6 @@ namespace MásIdentity.Controllers
             }
 
             return View(recoveryCodes);
-        }
-
-        [HttpGet]
-        [AllowAnonymous]
-        public async Task<IActionResult> VerificarCodigo2FA(bool recordarMe, string returnUrl = null)
-        {
-            var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
-
-            if (user == null)
-            {
-                return RedirectToAction("Login");
-            }
-
-            var model = new Login2FAViewModel
-            {
-                RecordarMe = recordarMe,
-                ReturnUrl = returnUrl
-            };
-
-            return View(model);
-        }
-
-        [HttpPost]
-        [AllowAnonymous]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> VerificarCodigo2FA(Login2FAViewModel model)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
-            var codigoLimpio = model.Codigo.Replace(" ", string.Empty).Replace("-", string.Empty);
-
-            var result = await _signInManager.TwoFactorAuthenticatorSignInAsync(
-                codigoLimpio,
-                model.RecordarMe,
-                model.RecordarDispositivo);
-
-            if (result.Succeeded)
-            {
-                if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
-                {
-                    return Redirect(model.ReturnUrl);
-                }
-
-                return RedirectToAction("Index", "Home");
-            }
-
-            if (result.IsLockedOut)
-            {
-                return View("Lockout");
-            }
-            else
-            {
-                ModelState.AddModelError(string.Empty, "El código de autenticación es inválido o ha expirado.");
-                return View(model);
-            }
         }
 
         [HttpGet]
@@ -696,7 +675,7 @@ namespace MásIdentity.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Administrador")]
+        [Authorize(Roles = "Administrador")] 
         public IActionResult RegistroAdmin()
         {
             var roles = _roleManager.Roles.Select(r => r.Name).ToList();
@@ -755,5 +734,31 @@ namespace MásIdentity.Controllers
             return View(model);
         }
 
+        private string FormatearClave(string clave)
+        {
+            if (string.IsNullOrWhiteSpace(clave)) return string.Empty;
+
+            return string.Join(" ", Enumerable.Range(0, clave.Length / 4)
+                                .Select(i => clave.Substring(i * 4, 4)));
+        }
+
+        private string GenerarUriOTP(string email, string claveSecreta)
+        {
+            string emisorUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode("MásIdentity");
+            string emailUrlEncoded = System.Text.Encodings.Web.UrlEncoder.Default.Encode(email);
+
+            return $"otpauth://totp/{emisorUrlEncoded}:{emailUrlEncoded}?secret={claveSecreta}&issuer={emisorUrlEncoded}&digits=6";
+        }
+
+        private string GenerarImagenQR(string textoUri)
+        {
+            using (QRCodeGenerator qrGenerator = new QRCodeGenerator())
+            using (QRCodeData qrCodeData = qrGenerator.CreateQrCode(textoUri, QRCodeGenerator.ECCLevel.Q))
+            using (PngByteQRCode qrCode = new PngByteQRCode(qrCodeData))
+            {
+                byte[] qrCodeImage = qrCode.GetGraphic(20);
+                return $"data:image/png;base64,{Convert.ToBase64String(qrCodeImage)}";
+            }
+        }
     }
 }
