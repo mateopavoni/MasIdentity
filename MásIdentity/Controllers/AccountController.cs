@@ -51,7 +51,10 @@ namespace MásIdentity.Controllers
                 if (result.Succeeded)
                 {
                     var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+
                     var tokenCodificado = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+                    await _userManager.AddToRoleAsync(user, "Usuario");
 
                     var url = Url.Action(
                         "ConfirmEmail",
