@@ -1,0 +1,82 @@
+﻿@model MásIdentity.Models.Administrar2FAViewModel
+
+@{
+    ViewData["Title"] = "Administrar Seguridad 2FA";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <h2 class="fw-bold mb-4"><i class="fa-solid fa-user-shield text-primary me-2"></i> Seguridad de la cuenta</h2>
+
+            @if (TempData["Exito"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i> @TempData["Exito"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3">Autenticación de Dos Factores (2FA)</h4>
+                    
+                    @if (Model.Tiene2FAHabilitado)
+                    {
+                        <div class="alert alert-success border-success bg-success bg-opacity-10">
+                            <i class="fa-solid fa-shield-check text-success me-2"></i> <strong>Estado:</strong> Activado. Tu cuenta está protegida.
+                        </div>
+                        
+                        <p class="text-muted small">
+                            Al tener esta opción activada, se te pedirá un código de seguridad cada vez que inicies sesión desde un dispositivo nuevo.
+                        </p>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <form asp-controller="Account" asp-action="Desactivar2FA" method="post">
+                                <button type="submit" class="btn btn-outline-danger fw-bold">Desactivar 2FA</button>
+                            </form>
+                            
+                            <a class="btn btn-outline-primary fw-bold" asp-action="GenerarNuevosCodigosRecuperacion">
+                                Generar nuevos códigos de recuperación
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning border-warning bg-warning bg-opacity-10">
+                            <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i> <strong>Estado:</strong> Desactivado. Tu cuenta es vulnerable.
+                        </div>
+
+                        <p class="text-muted small">
+                            Agrega una capa adicional de seguridad a tu cuenta requiriendo más que solo tu contraseña para iniciar sesión.
+                        </p>
+
+                        <div class="mt-4">
+                            <a asp-controller="Account" asp-action="ActivarAutenticacion" class="btn btn-primary fw-bold px-4">
+                                Configurar aplicación de autenticación
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (Model.RecordarNavegador)
+            {
+                <div class="card shadow-sm border-0 mt-4">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold mb-3">Navegador Recordado</h4>
+                        <p class="text-muted small">
+                            Has marcado este navegador como seguro. No se te pedirá el código 2FA cuando inicies sesión desde aquí. Si estás en una computadora pública, te recomendamos olvidar este navegador.
+                        </p>
+                        
+                        <form asp-controller="Account" asp-action="OlvidarNavegador2FA" method="post">
+                            <button type="submit" class="btn btn-secondary fw-bold">Olvidar este navegador</button>
+                        </form>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

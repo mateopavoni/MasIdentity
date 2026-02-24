@@ -600,5 +600,97 @@ namespace MásIdentity.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Administrar2FA()
+        {
+            var usuario = await _userManager.GetUserAsync(User);
+            if (usuario == null) return NotFound("Usuario no encontrado.");
+
+            var vm = new Administrar2FAViewModel
+            {
+                Tiene2FAHabilitado = await _userManager.GetTwoFactorEnabledAsync(usuario),
+                TieneClaveAuthenticator = await _userManager.GetAuthenticatorKeyAsync(usuario) != null,
+                RecordarNavegador = await _signInManager.IsTwoFactorClientRememberedAsync(usuario),
+
+                CodigosRecuperacion = Array.Empty<string>()
+            };
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Desactivar2FA()
+        {
+            var usuario = await _userManager.GetUserAsync(User);
+            if (usuario == null) return NotFound("Usuario no encontrado.");
+
+            var resultado = await _userManager.SetTwoFactorEnabledAsync(usuario, false);
+
+            if (!resultado.Succeeded)
+            {
+                throw new InvalidOperationException($"Ocurrió un error inesperado al desactivar 2FA.");
+            }
+
+            await _signInManager.RefreshSignInAsync(usuario);
+
+            await _userManager.ResetAuthenticatorKeyAsync(usuario);
+
+            TempData["Exito"] = "La Autenticación de Dos Factores ha sido desactivada correctamente. Tu cuenta ya no cuenta con esta capa extra de seguridad.";
+
+            return RedirectToAction("Administrar2FA");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> GenerarNuevosCodigosRecuperacion()
+        {
+            var usuario = await _userManager.GetUserAsync(User);
+            if (usuario == null) return NotFound("Usuario no encontrado.");
+
+            var tiene2FA = await _userManager.GetTwoFactorEnabledAsync(usuario);
+            if (!tiene2FA)
+            {
+                return RedirectToAction("Administrar2FA");
+            }
+
+            var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(usuario, 10);
+            TempData["RecoveryCodes"] = recoveryCodes.ToArray();
+
+            TempData["Exito"] = "Has generado nuevos códigos de recuperación. ¡Atención: los códigos que tenías guardados anteriormente ya no sirven!";
+
+            return RedirectToAction("CodigosRegenerados");
+        }
+
+        [HttpGet]
+        public IActionResult CodigosRegenerados()
+        {
+            var recoveryCodes = TempData["RecoveryCodes"] as string[];
+
+            if (recoveryCodes == null)
+            {
+                return RedirectToAction("Administrar2FA");
+            }
+
+            return View(recoveryCodes);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> OlvidarNavegador2FA()
+        {
+            var usuario = await _userManager.GetUserAsync(User);
+            if (usuario == null) return NotFound("Usuario no encontrado.");
+
+            await _signInManager.ForgetTwoFactorClientAsync();
+
+            TempData["Exito"] = "El navegador actual ha sido olvidado. Se te volverá a pedir tu código de seguridad la próxima vez que inicies sesión desde aquí.";
+
+            return RedirectToAction("Administrar2FA");
+        }
+
+
+
+
     }
 }

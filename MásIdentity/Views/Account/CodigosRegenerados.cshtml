@@ -1,0 +1,57 @@
+﻿@model string[]
+
+@{
+    ViewData["Title"] = "Códigos de Recuperación Regenerados";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 border-top border-warning border-5">
+                <div class="card-body p-5">
+                    
+                    <div class="text-center mb-4">
+                        <div class="text-warning mb-3" style="font-size: 4rem;">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </div>
+                        <h2 class="fw-bold">Nuevos códigos generados</h2>
+                        <p class="text-muted text-center fs-5">
+                            @(TempData["Exito"] ?? "Tus códigos de recuperación han sido actualizados exitosamente.")
+                        </p>
+                    </div>
+
+                    <div class="alert alert-danger border-danger shadow-sm p-4 mb-4">
+                        <h4 class="alert-heading fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i> ¡Importante!</h4>
+                        <p class="mb-0">
+                            Los códigos de recuperación que tenías guardados anteriormente <strong>han sido invalidados y ya no funcionarán</strong>.
+                        </p>
+                        <hr />
+                        <p class="mb-0 small">
+                            Por favor, copia esta nueva lista y guárdala en un lugar seguro. Recuerda que cada código solo se puede usar una vez.
+                        </p>
+                    </div>
+
+                    <div class="bg-light p-4 rounded border text-center">
+                        <div class="row g-3">
+                            @foreach (var code in Model)
+                            {
+                                <div class="col-md-6">
+                                    <kbd class="fs-5 px-3 py-2 bg-white text-dark border shadow-sm d-block tracking-widest user-select-all">
+                                        @code
+                                    </kbd>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-5">
+                        <a asp-controller="Account" asp-action="Administrar2FA" class="btn btn-primary btn-lg fw-bold px-5">
+                            <i class="fa-solid fa-shield-halved me-2"></i> Volver a Seguridad
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
