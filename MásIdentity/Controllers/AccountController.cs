@@ -158,6 +158,11 @@ namespace MásIdentity.Controllers
                     }
                 }
 
+                if (result.RequiresTwoFactor)
+                {
+                    return RedirectToAction("VerificarCodigo2FA", new { returnUrl = returnUrl, recordarMe = model.RememberMe });
+                }
+
                 if (result.IsLockedOut)
                 {
                     return View("Lockout");
@@ -499,7 +504,7 @@ namespace MásIdentity.Controllers
 
                 await CargarDatosAutenticacionAsync(user, model);
 
-                return View(model); 
+                return View(model);
             }
 
             await _userManager.SetTwoFactorEnabledAsync(user, true);
@@ -509,7 +514,7 @@ namespace MásIdentity.Controllers
             TempData["RecoveryCodes"] = recoveryCodes.ToArray();
             TempData["Exito"] = "La Autenticación de Dos Factores ha sido activada correctamente en tu cuenta.";
 
-            return RedirectToAction("AutenticacionActivada");
+            return RedirectToAction("AutenticacionConfirmada");
         }
 
         private async Task CargarDatosAutenticacionAsync(AppUsuarios user, AutentificacionDosFactoresViewModel model)
@@ -527,16 +532,72 @@ namespace MásIdentity.Controllers
         [HttpGet]
         public IActionResult AutenticacionConfirmada()
         {
-            // Recuperamos los códigos de la memoria temporal
             var recoveryCodes = TempData["RecoveryCodes"] as string[];
 
-            // Si alguien intenta entrar a esta URL directamente sin haber configurado el 2FA, lo mandamos al Home
             if (recoveryCodes == null)
             {
                 return RedirectToAction("Index", "Home");
             }
 
             return View(recoveryCodes);
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> VerificarCodigo2FA(bool recordarMe, string returnUrl = null)
+        {
+            var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
+
+            if (user == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            var model = new Login2FAViewModel
+            {
+                RecordarMe = recordarMe,
+                ReturnUrl = returnUrl
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerificarCodigo2FA(Login2FAViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var codigoLimpio = model.Codigo.Replace(" ", string.Empty).Replace("-", string.Empty);
+
+            var result = await _signInManager.TwoFactorAuthenticatorSignInAsync(
+                codigoLimpio,
+                model.RecordarMe,
+                model.RecordarDispositivo);
+
+            if (result.Succeeded)
+            {
+                if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+                {
+                    return Redirect(model.ReturnUrl);
+                }
+
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (result.IsLockedOut)
+            {
+                return View("Lockout");
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, "El código de autenticación es inválido o ha expirado.");
+                return View(model);
+            }
         }
 
     }
