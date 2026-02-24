@@ -15,11 +15,14 @@ namespace MásIdentity.Controllers
         private readonly UserManager<AppUsuarios> _userManager;
         private readonly SignInManager<AppUsuarios> _signInManager;
         private readonly IEmailSender _emailSender;
-        public AccountController(UserManager<AppUsuarios> userManager, SignInManager<AppUsuarios> signInManager, IEmailSender emailSender)
+        private readonly RoleManager<IdentityRole> _roleManager;
+
+        public AccountController(UserManager<AppUsuarios> userManager, SignInManager<AppUsuarios> signInManager, IEmailSender emailSender, RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _emailSender = emailSender;
+            _roleManager = roleManager;
         }
 
         [HttpGet]
@@ -692,8 +695,65 @@ namespace MásIdentity.Controllers
             return RedirectToAction("Administrar2FA");
         }
 
+        [HttpGet]
+        [Authorize(Roles = "Administrador")]
+        public IActionResult RegistroAdmin()
+        {
+            var roles = _roleManager.Roles.Select(r => r.Name).ToList();
 
+            var modelo = new AdminRegistroViewModel
+            {
+                RolesDisponibles = roles,
+                Estado = true
+            };
 
+            return View(modelo);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Administrador")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RegistroAdmin(AdminRegistroViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var user = new AppUsuarios
+                {
+                    UserName = model.Email,
+                    Email = model.Email,
+                    Nombre = model.Nombre,
+                    Url = model.Url,
+                    CodigoPais = model.CodigoPais,
+                    PhoneNumber = model.PhoneNumber,
+                    Pais = model.Pais,
+                    Ciudad = model.Ciudad,
+                    Direccion = model.Direccion,
+                    FechaDeNacimiento = model.FechaDeNacimiento,
+                    Estado = model.Estado,
+
+                    EmailConfirmed = true
+                };
+                var result = await _userManager.CreateAsync(user, model.Password);
+
+                if (result.Succeeded)
+                {
+                    await _userManager.AddToRoleAsync(user, model.RolSeleccionado);
+
+                    TempData["Exito"] = $"El usuario {user.Nombre} fue creado exitosamente con el rol de {model.RolSeleccionado}.";
+
+                    return RedirectToAction("RegistroAdmin");
+                }
+
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+            }
+
+            model.RolesDisponibles = _roleManager.Roles.Select(r => r.Name).ToList();
+
+            return View(model);
+        }
 
     }
 }
