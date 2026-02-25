@@ -10,9 +10,9 @@
         var currentUser = await UserManager.GetUserAsync(User);
 
         <li class="nav-item d-flex align-items-center">
-            <span class="nav-link text-primary fw-bold mb-0">
-                ¡Hola, @(currentUser?.Nombre ?? User.Identity?.Name)!
-            </span>
+            <a class="nav-link text-primary fw-bold mb-0" asp-controller="Usuarios" asp-action="Editar" title="Editar mi perfil">
+                <i class="fa-solid fa-circle-user me-1"></i> ¡Hola, @(currentUser?.Nombre ?? User.Identity?.Name)!
+            </a>
         </li>
 
         <li class="nav-item">
