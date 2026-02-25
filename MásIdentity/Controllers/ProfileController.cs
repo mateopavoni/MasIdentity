@@ -83,5 +83,50 @@ namespace MásIdentity.Controllers
 
             return View(model);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> CambiarContrasena()
+        {
+            var usuario = await _userManager.GetUserAsync(User);
+            if (usuario == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CambiarContrasena(CambiarContrasenaViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var usuario = await _userManager.GetUserAsync(User);
+            if (usuario == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var result = await _userManager.ChangePasswordAsync(usuario, model.Password, model.NewPassword);
+
+            if (result.Succeeded)
+            {
+                TempData["Exito"] = "¡Tu contraseña ha sido actualizada con éxito! Ya puedes usarla en tu próximo inicio de sesión.";
+
+                ModelState.Clear();
+                return View();
+            }
+
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return View(model);
+        }
     }
 }
