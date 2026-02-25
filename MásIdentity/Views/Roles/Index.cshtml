@@ -1,0 +1,131 @@
+﻿@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>
+
+@{
+    ViewData["Title"] = "Gestión de Roles";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-admin {
+        border: none;
+        border-top: 5px solid #fd7e14;
+        border-radius: 8px;
+    }
+
+    .btn-admin-custom {
+        background-color: #fd7e14;
+        border: none;
+        color: white;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-admin-custom:hover {
+            background-color: #e36a00;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+    .table-hover tbody tr:hover {
+        background-color: #fff3cd;
+        transition: background-color 0.2s ease;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            @if (TempData["Exito"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i> @TempData["Exito"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="card card-admin shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="fw-bold mb-0"><i class="fa-solid fa-tags text-warning me-2"></i> Gestión de Roles</h3>
+                        <a asp-action="Crear" class="btn btn-admin-custom shadow-sm">
+                            <i class="fa-solid fa-plus me-1"></i> Nuevo Rol
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID del Rol</th>
+                                    <th>Nombre del Rol</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var rol in Model)
+                                {
+                                    <tr>
+                                        <td class="text-muted small">@rol.Id</td>
+                                        <td class="fw-bold">
+                                            @rol.Name
+                                            @if (rol.Name == "Administrador")
+                                            {
+                                                <span class="badge bg-danger ms-2" title="Rol crítico del sistema">Sistema</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (rol.Name != "Administrador")
+                                            {
+                                                <div class="d-flex justify-content-center gap-2">
+                                                    <a asp-action="Editar" asp-route-id="@rol.Id" class="btn btn-sm btn-outline-primary">
+                                                        <i class="fa-solid fa-pen"></i> Editar
+                                                    </a>
+                                                    <form asp-action="Borrar" asp-route-id="@rol.Id" method="post" onsubmit="return confirm('¿Estás seguro de que deseas eliminar el rol @rol.Name? Esto afectará a los usuarios que lo tengan asignado.');">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            <i class="fa-solid fa-trash-can"></i> Eliminar
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-sm btn-secondary" disabled title="No se puede modificar ni eliminar el rol principal">
+                                                    <i class="fa-solid fa-lock"></i> Protegido
+                                                </button>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                                @if (!Model.Any())
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center py-4 text-muted">
+                                            <i class="fa-solid fa-folder-open mb-2 fs-3"></i><br />
+                                            No hay roles registrados en el sistema.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
