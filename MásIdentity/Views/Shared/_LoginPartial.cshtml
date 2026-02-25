@@ -10,8 +10,14 @@
         var currentUser = await UserManager.GetUserAsync(User);
 
         <li class="nav-item d-flex align-items-center">
-            <a class="nav-link text-primary fw-bold mb-0" asp-controller="Usuarios" asp-action="Editar" title="Editar mi perfil">
+            <a class="nav-link text-primary fw-bold mb-0" asp-controller="Profile" asp-action="Editar" title="Editar mi perfil">
                 <i class="fa-solid fa-circle-user me-1"></i> ¡Hola, @(currentUser?.Nombre ?? User.Identity?.Name)!
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Profile" asp-action="CambiarContrasena" title="Cambiar Contraseña">
+                <i class="fa-solid fa-key" style="color: #6f42c1;"></i> Contraseña
             </a>
         </li>
 
