@@ -60,10 +60,6 @@ namespace MásIdentity.Controllers
             return View();
         }
 
-        // ==========================================
-        // NUEVO: SECCIÓN DE EDICIÓN
-        // ==========================================
-
         [HttpGet]
         public async Task<IActionResult> Editar(string id)
         {
@@ -76,14 +72,13 @@ namespace MásIdentity.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // 🛑 Seguro de vida: No dejamos editar el nombre del rol Administrador
             if (rol.Name == "Administrador")
             {
                 TempData["Error"] = "Operación denegada. No puedes modificar el rol principal de Administrador.";
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(rol); // Le mandamos el objeto IdentityRole a la vista
+            return View(rol);
         }
 
         [HttpPost]
@@ -97,7 +92,6 @@ namespace MásIdentity.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Seguro de vida en el POST (por si intentan hackear la petición)
             if (rol.Name == "Administrador")
             {
                 TempData["Error"] = "Operación denegada. No puedes modificar el rol Administrador.";
@@ -110,7 +104,6 @@ namespace MásIdentity.Controllers
                 return View(rol);
             }
 
-            // Chequeamos si el nuevo nombre ya lo está usando OTRO rol distinto a este
             var rolExistente = await _roleManager.FindByNameAsync(newName);
             if (rolExistente != null && rolExistente.Id != id)
             {
@@ -135,9 +128,6 @@ namespace MásIdentity.Controllers
             return View(rol);
         }
 
-        // ==========================================
-        // SECCIÓN DE BORRADO
-        // ==========================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]

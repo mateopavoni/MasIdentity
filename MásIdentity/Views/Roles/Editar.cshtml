@@ -1,0 +1,79 @@
+﻿@model Microsoft.AspNetCore.Identity.IdentityRole
+
+@{
+    ViewData["Title"] = "Editar Rol";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-admin-edit {
+        border: none;
+        border-top: 5px solid #0d6efd;
+        border-radius: 8px;
+    }
+
+    .btn-admin-edit {
+        background-color: #0d6efd;
+        border: none;
+        color: white;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+        .btn-admin-edit:hover {
+            background-color: #0b5ed7;
+            color: white;
+            transform: translateY(-1px);
+        }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+
+            <div class="card card-admin-edit shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold"><i class="fa-solid fa-pen-to-square text-primary me-2"></i> Editar Rol</h3>
+                        <p class="text-muted">Modifica el nombre de este nivel de acceso</p>
+                    </div>
+
+                    <form asp-action="Editar" method="post">
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger py-2 shadow-sm mb-4">
+                                <ul class="mb-0 small">
+                                    <div asp-validation-summary="All"></div>
+                                </ul>
+                            </div>
+                        }
+
+                        <input type="hidden" name="id" value="@Model.Id" />
+
+                        <div class="mb-4">
+                            <label for="newName" class="form-label fw-bold text-secondary">Nombre del Rol</label>
+                            <input type="text" id="newName" name="newName" value="@Model.Name" class="form-control form-control-lg" placeholder="Nuevo nombre del rol..." required autofocus />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-admin-edit btn-lg shadow-sm">
+                                <i class="fa-solid fa-floppy-disk me-2"></i> Guardar Cambios
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="fa-solid fa-xmark me-2"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
