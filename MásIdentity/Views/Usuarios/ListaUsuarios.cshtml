@@ -97,6 +97,10 @@
                                                     <i class="fa-solid fa-user-tag"></i>
                                                 </a>
 
+                                                <a asp-action="AdministrarClaims" asp-route-id="@usuario.Id" class="btn btn-outline-info action-btn border-0 shadow-sm" style="color: #6f42c1; background-color: #f3f0fa;" title="Gestionar permisos (Claims)">
+                                                    <i class="fa-solid fa-user-shield"></i>
+                                                </a>
+
                                                 @if (usuario.LockoutEnd != null && usuario.LockoutEnd > DateTimeOffset.Now)
                                                 {
                                                     <form asp-action="BloquearDesbloquear" asp-route-id="@usuario.Id" method="post" class="d-inline">

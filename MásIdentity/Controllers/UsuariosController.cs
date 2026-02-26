@@ -183,14 +183,14 @@ namespace MásIdentity.Controllers
             if (usuario.LockoutEnd != null && usuario.LockoutEnd > DateTimeOffset.Now)
             {
                 usuario.LockoutEnd = DateTimeOffset.Now;
-                usuario.Estado = true; 
+                usuario.Estado = true;
 
                 TempData["Exito"] = $"El usuario {usuario.Email} ha sido desbloqueado y ya puede acceder.";
             }
             else
             {
                 usuario.LockoutEnd = DateTimeOffset.Now.AddYears(100);
-                usuario.Estado = false; 
+                usuario.Estado = false;
 
                 TempData["Exito"] = $"El usuario {usuario.Email} ha sido bloqueado exitosamente.";
             }
@@ -226,6 +226,42 @@ namespace MásIdentity.Controllers
             }
 
             return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdministrarClaims(AdministrarClaimsUsuarioViewModel modelo)
+        {
+            var usuario = await _userManager.FindByIdAsync(modelo.Usuarioid);
+            if (usuario == null)
+            {
+                TempData["Error"] = "No se encontró el usuario.";
+                return RedirectToAction(nameof(ListaUsuarios));
+            }
+
+            var claimsActuales = await _userManager.GetClaimsAsync(usuario);
+
+            var resultadoRemover = await _userManager.RemoveClaimsAsync(usuario, claimsActuales);
+            if (!resultadoRemover.Succeeded)
+            {
+                ModelState.AddModelError("", "Error al intentar remover los claims actuales del usuario.");
+                return View(modelo);
+            }
+
+            var claimsSeleccionados = modelo.ClaimsDisponibles
+                .Where(c => c.Seleccionado)
+                .Select(c => new System.Security.Claims.Claim(c.Tipo, c.Tipo))
+                .ToList();
+
+            var resultadoAsignar = await _userManager.AddClaimsAsync(usuario, claimsSeleccionados);
+            if (!resultadoAsignar.Succeeded)
+            {
+                ModelState.AddModelError("", "Error al intentar asignar los nuevos claims al usuario.");
+                return View(modelo);
+            }
+
+            TempData["Exito"] = $"Los permisos (Claims) de {usuario.Email} se actualizaron correctamente.";
+            return RedirectToAction(nameof(ListaUsuarios));
         }
     }
 }

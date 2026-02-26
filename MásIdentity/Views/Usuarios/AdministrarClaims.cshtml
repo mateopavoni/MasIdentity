@@ -1,0 +1,115 @@
+﻿@model MásIdentity.Models.AdministrarClaimsUsuarioViewModel
+
+@{
+    ViewData["Title"] = "Administrar Permisos (Claims)";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+    }
+
+    .card-admin-claims {
+        border: none;
+        border-top: 5px solid #6f42c1;
+        border-radius: 8px;
+    }
+
+    .btn-admin-custom {
+        background-color: #6f42c1;
+        border: none;
+        color: white;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+
+        .btn-admin-custom:hover {
+            background-color: #59339d;
+            color: white;
+        }
+
+    .claim-checkbox-container {
+        padding: 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background-color: #fff;
+        transition: all 0.2s;
+    }
+
+        .claim-checkbox-container:hover {
+            border-color: #6f42c1;
+            box-shadow: 0 0 5px rgba(111, 66, 193, 0.3);
+        }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+
+            <div class="card card-admin-claims shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold"><i class="fa-solid fa-user-shield me-2" style="color: #6f42c1;"></i> Administrar Claims</h3>
+                        <p class="text-muted">Gestionando los permisos específicos del usuario: <br /><strong class="text-dark">@Model.Email</strong></p>
+                    </div>
+
+                    <form asp-action="AdministrarClaims" method="post">
+
+                        <input type="hidden" asp-for="Usuarioid" />
+                        <input type="hidden" asp-for="Email" />
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger py-2 shadow-sm mb-4">
+                                <div asp-validation-summary="All" class="mb-0 small"></div>
+                            </div>
+                        }
+
+                        <div class="mb-4">
+                            @if (Model.ClaimsDisponibles.Any())
+                            {
+                                <p class="fw-bold text-secondary mb-3">Selecciona los claims a otorgar:</p>
+                                <div class="d-flex flex-column gap-2">
+
+                                    @for (int i = 0; i < Model.ClaimsDisponibles.Count; i++)
+                                    {
+                                        <div class="claim-checkbox-container d-flex align-items-center mb-2">
+                                            <input type="hidden" asp-for="@Model.ClaimsDisponibles[i].Tipo" />
+
+                                            <div class="form-check m-0">
+                                                <input asp-for="@Model.ClaimsDisponibles[i].Seleccionado" class="form-check-input" style="cursor: pointer;" />
+                                                <label class="form-check-label fw-bold ms-2" asp-for="@Model.ClaimsDisponibles[i].Seleccionado" style="cursor: pointer;">
+                                                    @Model.ClaimsDisponibles[i].Tipo
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning text-center">
+                                    <i class="fa-solid fa-triangle-exclamation mb-2 fs-4"></i><br />
+                                    No hay claims definidos en el sistema (Revisa la clase ClaimSistema).
+                                </div>
+                            }
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-admin-custom shadow-sm" @(Model.ClaimsDisponibles.Any() ? "" : "disabled")>
+                                <i class="fa-solid fa-floppy-disk me-2"></i> Guardar Claims
+                            </button>
+                            <a asp-action="ListaUsuarios" class="btn btn-outline-secondary">
+                                <i class="fa-solid fa-xmark me-2"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
