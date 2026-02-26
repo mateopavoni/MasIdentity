@@ -1,4 +1,5 @@
-﻿using MásIdentity.Models;
+﻿using MásIdentity.Datos;
+using MásIdentity.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -196,6 +197,35 @@ namespace MásIdentity.Controllers
 
             await _userManager.UpdateAsync(usuario);
             return RedirectToAction(nameof(ListaUsuarios));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> AdministrarClaims(string id)
+        {
+            var usuario = await _userManager.FindByIdAsync(id);
+
+            if (usuario == null) return NotFound("Usuario no encontrado");
+
+            var claimsUsuario = await _userManager.GetClaimsAsync(usuario);
+
+            var model = new AdministrarClaimsUsuarioViewModel
+            {
+                Usuarioid = usuario.Id,
+                Email = usuario.Email
+            };
+
+            foreach (var claim in ClaimSistema.Lista)
+            {
+                var claimViewModel = new ClaimViewModel
+                {
+                    Tipo = claim,
+                    Seleccionado = claimsUsuario.Any(c => c.Type == claim)
+                };
+
+                model.ClaimsDisponibles.Add(claimViewModel);
+            }
+
+            return View(model);
         }
     }
 }
