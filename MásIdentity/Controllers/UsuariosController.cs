@@ -6,13 +6,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MásIdentity.Controllers
 {
-    [Authorize(Roles = "Administrador")] 
+    [Authorize(Roles = "Administrador")]
     public class UsuariosController : Controller
     {
         private readonly UserManager<AppUsuarios> _userManager;
-        public UsuariosController(UserManager<AppUsuarios> userManager)
+        private readonly RoleManager<IdentityRole> _roleManager;
+
+        public UsuariosController(UserManager<AppUsuarios> userManager, RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
+            _roleManager = roleManager;
         }
 
         [HttpGet]
@@ -74,7 +77,7 @@ namespace MásIdentity.Controllers
 
                 usuario.Nombre = modelo.Nombre;
                 usuario.Email = modelo.Email;
-                usuario.UserName = modelo.Email; 
+                usuario.UserName = modelo.Email;
                 usuario.PhoneNumber = modelo.PhoneNumber;
                 usuario.CodigoPais = modelo.CodigoPais;
                 usuario.Pais = modelo.Pais;
@@ -97,6 +100,72 @@ namespace MásIdentity.Controllers
             }
 
             return View(modelo);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> AdministrarRoles(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return NotFound();
+
+            var usuario = await _userManager.FindByIdAsync(id);
+            if (usuario == null)
+            {
+                TempData["Error"] = "No se encontró el usuario.";
+                return RedirectToAction(nameof(ListaUsuarios));
+            }
+
+            var modelo = new UsuarioRolesViewModel
+            {
+                UsuarioId = usuario.Id,
+                Email = usuario.Email
+            };
+
+            foreach (var rol in _roleManager.Roles.ToList())
+            {
+                var rolSeleccionado = new RolSeleccionado
+                {
+                    RoleId = rol.Id,
+                    RoleName = rol.Name!, // El ! le asegura al compilador que no es nulo
+                    Seleccionado = await _userManager.IsInRoleAsync(usuario, rol.Name!)
+                };
+
+                modelo.Roles.Add(rolSeleccionado);
+            }
+
+            return View(modelo);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdministrarRoles(UsuarioRolesViewModel modelo)
+        {
+            var usuario = await _userManager.FindByIdAsync(modelo.UsuarioId);
+            if (usuario == null)
+            {
+                TempData["Error"] = "No se encontró el usuario.";
+                return RedirectToAction(nameof(ListaUsuarios));
+            }
+
+            var rolesActuales = await _userManager.GetRolesAsync(usuario);
+
+            var resultado = await _userManager.RemoveFromRolesAsync(usuario, rolesActuales);
+            if (!resultado.Succeeded)
+            {
+                ModelState.AddModelError("", "Error al intentar remover los roles actuales del usuario.");
+                return View(modelo);
+            }
+
+            var rolesSeleccionados = modelo.Roles.Where(x => x.Seleccionado).Select(y => y.RoleName);
+
+            resultado = await _userManager.AddToRolesAsync(usuario, rolesSeleccionados);
+            if (!resultado.Succeeded)
+            {
+                ModelState.AddModelError("", "Error al intentar asignar los nuevos roles al usuario.");
+                return View(modelo);
+            }
+
+            TempData["Exito"] = $"Los roles del usuario {usuario.Email} se actualizaron correctamente.";
+            return RedirectToAction(nameof(ListaUsuarios));
         }
     }
 }

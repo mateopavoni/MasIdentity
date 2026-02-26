@@ -43,11 +43,12 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.ExpireTimeSpan = TimeSpan.FromDays(14);
     options.SlidingExpiration = true;
 
-
     options.Events = new CookieAuthenticationEvents
     {
         OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync
-    }
+    };
+
+    options.LoginPath = "/Account/Login";
 
     options.LoginPath = "/Account/Login";
     options.LogoutPath = "/Account/Logout";
@@ -107,7 +108,7 @@ using (var scope = app.Services.CreateScope())
 }
 
     // Configure the HTTP request pipeline.
-    if (!app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
 }
