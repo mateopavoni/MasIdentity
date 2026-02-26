@@ -1,6 +1,6 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using MásIdentity.Models
-
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
 @inject SignInManager<AppUsuarios> SignInManager
 @inject UserManager<AppUsuarios> UserManager
 
@@ -41,6 +41,55 @@
                 </ul>
             </li>
         }
+
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle text-info fw-bold" href="#" id="claimsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fa-solid fa-flask text-info"></i> Lab Claims
+            </a>
+            <ul class="dropdown-menu shadow-sm border-0" aria-labelledby="claimsDropdown">
+                <li>
+                    <a class="dropdown-item" asp-controller="ClaimsDemo" asp-action="Index">
+                        <i class="fa-solid fa-vial me-2 text-muted"></i> Panel Principal
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                @if ((await AuthorizationService.AuthorizeAsync(User, null, "PuedeCrear")).Succeeded)
+                {
+                    <li>
+                        <a class="dropdown-item text-success" asp-controller="ClaimsDemo" asp-action="Crear">
+                            <i class="fa-solid fa-plus-circle me-2"></i> Probar CREAR
+                        </a>
+                    </li>
+                }
+
+                @if ((await AuthorizationService.AuthorizeAsync(User, null, "PuedeEditar")).Succeeded)
+                {
+                    <li>
+                        <a class="dropdown-item text-warning" asp-controller="ClaimsDemo" asp-action="Editar">
+                            <i class="fa-solid fa-pen-to-square me-2"></i> Probar EDITAR
+                        </a>
+                    </li>
+                }
+
+                @if ((await AuthorizationService.AuthorizeAsync(User, null, "PuedeEliminar")).Succeeded)
+                {
+                    <li>
+                        <a class="dropdown-item text-danger" asp-controller="ClaimsDemo" asp-action="Eliminar">
+                            <i class="fa-solid fa-trash me-2"></i> Probar ELIMINAR
+                        </a>
+                    </li>
+                }
+
+                @if ((await AuthorizationService.AuthorizeAsync(User, null, "PlanPremium")).Succeeded)
+                {
+                    <li>
+                        <a class="dropdown-item text-primary" asp-controller="ClaimsDemo" asp-action="Premium">
+                            <i class="fa-solid fa-star me-2"></i> Zona PREMIUM VIP
+                        </a>
+                    </li>
+                }
+            </ul>
+        </li>
 
         <li class="nav-item">
             <a class="nav-link text-dark" asp-controller="Profile" asp-action="CambiarContrasena" title="Cambiar Contraseña">

@@ -85,6 +85,14 @@ builder.Services.Configure<IdentityOptions>(options =>
     options.Tokens.AuthenticatorTokenProvider = TokenOptions.DefaultAuthenticatorProvider;
 });
 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("PuedeCrear", policy => policy.RequireClaim("Permiso.Crear"));
+    options.AddPolicy("PuedeEditar", policy => policy.RequireClaim("Permiso.Editar"));
+    options.AddPolicy("PuedeEliminar", policy => policy.RequireClaim("Permiso.Eliminar"));
+    options.AddPolicy("PlanPremium", policy => policy.RequireClaim("Plan.Premium"));
+});
+
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 {
     options.ValidationInterval = TimeSpan.FromMinutes(30);
