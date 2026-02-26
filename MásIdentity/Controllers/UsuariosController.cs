@@ -125,7 +125,7 @@ namespace MásIdentity.Controllers
                 var rolSeleccionado = new RolSeleccionado
                 {
                     RoleId = rol.Id,
-                    RoleName = rol.Name!, // El ! le asegura al compilador que no es nulo
+                    RoleName = rol.Name!,
                     Seleccionado = await _userManager.IsInRoleAsync(usuario, rol.Name!)
                 };
 
@@ -165,6 +165,36 @@ namespace MásIdentity.Controllers
             }
 
             TempData["Exito"] = $"Los roles del usuario {usuario.Email} se actualizaron correctamente.";
+            return RedirectToAction(nameof(ListaUsuarios));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BloquearDesbloquear(string id)
+        {
+            var usuario = await _userManager.FindByIdAsync(id);
+            if (usuario == null)
+            {
+                TempData["Error"] = "No se encontró el usuario.";
+                return RedirectToAction(nameof(ListaUsuarios));
+            }
+
+            if (usuario.LockoutEnd != null && usuario.LockoutEnd > DateTimeOffset.Now)
+            {
+                usuario.LockoutEnd = DateTimeOffset.Now;
+                usuario.Estado = true; 
+
+                TempData["Exito"] = $"El usuario {usuario.Email} ha sido desbloqueado y ya puede acceder.";
+            }
+            else
+            {
+                usuario.LockoutEnd = DateTimeOffset.Now.AddYears(100);
+                usuario.Estado = false; 
+
+                TempData["Exito"] = $"El usuario {usuario.Email} ha sido bloqueado exitosamente.";
+            }
+
+            await _userManager.UpdateAsync(usuario);
             return RedirectToAction(nameof(ListaUsuarios));
         }
     }

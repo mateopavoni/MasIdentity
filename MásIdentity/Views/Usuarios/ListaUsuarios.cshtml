@@ -97,11 +97,22 @@
                                                     <i class="fa-solid fa-user-tag"></i>
                                                 </a>
 
-                                                <form asp-action="BloquearDesbloquear" asp-route-id="@usuario.Id" method="post" class="d-inline">
-                                                    <button type="submit" class="btn btn-outline-danger action-btn" title="Bloquear / Desbloquear usuario" onclick="return confirm('¿Estás seguro de cambiar el estado de acceso de este usuario?');">
-                                                        <i class="fa-solid fa-lock"></i>
-                                                    </button>
-                                                </form>
+                                                @if (usuario.LockoutEnd != null && usuario.LockoutEnd > DateTimeOffset.Now)
+                                                {
+                                                    <form asp-action="BloquearDesbloquear" asp-route-id="@usuario.Id" method="post" class="d-inline">
+                                                        <button type="submit" class="btn btn-danger action-btn shadow-sm" title="Desbloquear usuario" onclick="return confirm('¿Estás seguro de querer DESBLOQUEAR a este usuario para que vuelva a ingresar al sistema?');">
+                                                            <i class="fa-solid fa-lock"></i>
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <form asp-action="BloquearDesbloquear" asp-route-id="@usuario.Id" method="post" class="d-inline">
+                                                        <button type="submit" class="btn btn-outline-success action-btn shadow-sm" title="Bloquear usuario" onclick="return confirm('¿Estás seguro de querer BLOQUEAR el acceso a este usuario?');">
+                                                            <i class="fa-solid fa-lock-open"></i>
+                                                        </button>
+                                                    </form>
+                                                }
 
                                             </div>
                                         </td>
