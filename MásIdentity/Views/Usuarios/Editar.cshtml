@@ -1,0 +1,98 @@
+﻿@model MásIdentity.Models.EditarUsuarioViewModel
+
+@{
+    ViewData["Title"] = "Editar Usuario";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+    }
+    .card-admin-edit {
+        border: none;
+        border-top: 5px solid #20c997;
+        border-radius: 8px;
+    }
+    .btn-admin-custom {
+        background-color: #20c997;
+        border: none;
+        color: white;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+    .btn-admin-custom:hover {
+        background-color: #1aa179;
+        color: white;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card card-admin-edit shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold"><i class="fa-solid fa-user-pen text-teal me-2" style="color: #20c997;"></i> Editar Usuario</h3>
+                        <p class="text-muted">Modifica los datos personales y de contacto de este usuario</p>
+                    </div>
+
+                    <form asp-action="Editar" method="post" class="row g-3">
+                        <input type="hidden" asp-for="Id" />
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="col-12">
+                                <div class="alert alert-danger py-2 shadow-sm">
+                                    <div asp-validation-summary="All" class="mb-0 small"></div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="col-md-6">
+                            <label asp-for="Nombre" class="form-label fw-bold text-secondary"></label>
+                            <input asp-for="Nombre" class="form-control" placeholder="Nombre completo" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-bold text-secondary"></label>
+                            <input asp-for="Email" class="form-control" type="email" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="PhoneNumber" class="form-label fw-bold text-secondary">Teléfono</label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Pais" class="form-label fw-bold text-secondary">País</label>
+                            <input asp-for="Pais" class="form-control" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Ciudad" class="form-label fw-bold text-secondary"></label>
+                            <input asp-for="Ciudad" class="form-control" />
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <hr class="text-muted" />
+                            <div class="d-flex justify-content-end gap-2">
+                                <a asp-action="ListaUsuarios" class="btn btn-outline-secondary">
+                                    <i class="fa-solid fa-xmark me-1"></i> Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-admin-custom">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+</div>
