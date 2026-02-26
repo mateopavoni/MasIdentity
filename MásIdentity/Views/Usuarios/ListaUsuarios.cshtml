@@ -1,0 +1,128 @@
+﻿@model IEnumerable<MásIdentity.Models.AppUsuarios>
+
+@{
+    ViewData["Title"] = "Lista de Usuarios";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body {
+        background-color: #f4f7f6;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card-admin {
+        border: none;
+        border-top: 5px solid #20c997;
+        border-radius: 8px;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #e9ecef;
+        transition: background-color 0.2s ease;
+    }
+
+    .action-btn {
+        width: 35px;
+        height: 35px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 5px;
+    }
+</style>
+
+<div class="container-fluid py-5 px-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12">
+
+            @if (TempData["Exito"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i> @TempData["Exito"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="card card-admin shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="fw-bold mb-0"><i class="fa-solid fa-users text-teal me-2" style="color: #20c997;"></i> Gestión de Usuarios</h3>
+                        <a asp-controller="Account" asp-action="RegistroAdmin" class="btn btn-success shadow-sm">
+                            <i class="fa-solid fa-user-plus me-1"></i> Registrar Nuevo
+                        </a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Email</th>
+                                    <th>Teléfono</th>
+                                    <th>País / Ciudad</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var usuario in Model)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">@usuario.Nombre</td>
+                                        <td>@usuario.Email</td>
+                                        <td>@(string.IsNullOrEmpty(usuario.PhoneNumber) ? "N/A" : usuario.PhoneNumber)</td>
+                                        <td>
+                                            <span class="text-muted small">
+                                                @(string.IsNullOrEmpty(usuario.Pais) ? "N/A" : usuario.Pais)
+                                                @(string.IsNullOrEmpty(usuario.Ciudad) ? "" : $"/ {usuario.Ciudad}")
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-2">
+
+                                                <a asp-action="Editar" asp-route-id="@usuario.Id" class="btn btn-outline-primary action-btn" title="Editar datos del usuario">
+                                                    <i class="fa-solid fa-pen"></i>
+                                                </a>
+
+                                                <a asp-action="AdministrarRoles" asp-route-id="@usuario.Id" class="btn btn-outline-warning action-btn" title="Gestionar roles">
+                                                    <i class="fa-solid fa-user-tag"></i>
+                                                </a>
+
+                                                <form asp-action="BloquearDesbloquear" asp-route-id="@usuario.Id" method="post" class="d-inline">
+                                                    <button type="submit" class="btn btn-outline-danger action-btn" title="Bloquear / Desbloquear usuario" onclick="return confirm('¿Estás seguro de cambiar el estado de acceso de este usuario?');">
+                                                        <i class="fa-solid fa-lock"></i>
+                                                    </button>
+                                                </form>
+
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                                @if (!Model.Any())
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">
+                                            <i class="fa-solid fa-users-slash mb-2 fs-3"></i><br />
+                                            No hay usuarios registrados en el sistema.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
