@@ -39,5 +39,7 @@ namespace MásIdentity.Controllers
         {
             return Content("¡Bienvenido VIP! Tienes el plan Premium activo.");
         }
+
+
     }
 }

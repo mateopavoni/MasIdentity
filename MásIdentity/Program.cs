@@ -85,12 +85,21 @@ builder.Services.Configure<IdentityOptions>(options =>
     options.Tokens.AuthenticatorTokenProvider = TokenOptions.DefaultAuthenticatorProvider;
 });
 
-builder.Services.AddAuthorization(options =>
+builder.Services.AddAuthorization(opciones =>
 {
-    options.AddPolicy("PuedeCrear", policy => policy.RequireClaim("Permiso.Crear"));
-    options.AddPolicy("PuedeEditar", policy => policy.RequireClaim("Permiso.Editar"));
-    options.AddPolicy("PuedeEliminar", policy => policy.RequireClaim("Permiso.Eliminar"));
-    options.AddPolicy("PlanPremium", policy => policy.RequireClaim("Plan.Premium"));
+    opciones.AddPolicy("PuedeCrear", policy => policy.RequireClaim("Permiso.Crear"));
+    opciones.AddPolicy("PuedeEditar", policy => policy.RequireClaim("Permiso.Editar"));
+    opciones.AddPolicy("PuedeEliminar", policy => policy.RequireClaim("Permiso.Eliminar"));
+    opciones.AddPolicy("PlanPremium", policy => policy.RequireClaim("Plan.Premium"));
+
+    opciones.AddPolicy("GestorCompleto", policy =>
+        policy.RequireClaim("Permiso.Crear")
+              .RequireClaim("Permiso.Editar")
+              .RequireClaim("Permiso.Eliminar"));
+
+    opciones.AddPolicy("AdminVIP", policy =>
+        policy.RequireRole("Administrador")
+              .RequireClaim("Plan.Premium"));
 });
 
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
