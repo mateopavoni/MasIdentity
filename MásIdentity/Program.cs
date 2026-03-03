@@ -1,3 +1,4 @@
+using DotNetEnv; // <--- 1. Importamos el paquete
 using MásIdentity.Datos;
 using MásIdentity.Models;
 using MásIdentity.Services;
@@ -5,10 +6,20 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
+// 2. Cargamos las variables del archivo .env ANTES de inicializar el builder
+Env.Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
+// 3. Forzamos a la configuración a leer las nuevas variables de entorno cargadas
+builder.Configuration.AddEnvironmentVariables();
+
+// 4. Obtenemos la conexión priorizando el .env
+var connectionString = Environment.GetEnvironmentVariable("CONNECTION_STRING")
+                       ?? builder.Configuration.GetConnectionString("DefaultConnection");
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(connectionString));
 
 builder.Services.AddIdentity<AppUsuarios, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -17,8 +28,9 @@ builder.Services.AddIdentity<AppUsuarios, IdentityRole>()
 builder.Services.AddAuthentication().
     AddFacebook(opciones =>
     {
-        opciones.AppId = builder.Configuration["Authentication:Facebook:AppId"];
-        opciones.AppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
+        // Priorizamos .env, si no existe, busca en appsettings (útil para producción)
+        opciones.AppId = Environment.GetEnvironmentVariable("FACEBOOK_APP_ID") ?? builder.Configuration["Authentication:Facebook:AppId"];
+        opciones.AppSecret = Environment.GetEnvironmentVariable("FACEBOOK_APP_SECRET") ?? builder.Configuration["Authentication:Facebook:AppSecret"];
 
         opciones.AccessDeniedPath = "/Account/Login";
     });
@@ -26,14 +38,14 @@ builder.Services.AddAuthentication().
 builder.Services.AddAuthentication().
     AddGoogle(opciones =>
     {
-        opciones.ClientId = builder.Configuration["Authentication:Google:ClientId"];
-        opciones.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+        opciones.ClientId = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_ID") ?? builder.Configuration["Authentication:Google:ClientId"];
+        opciones.ClientSecret = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_SECRET") ?? builder.Configuration["Authentication:Google:ClientSecret"];
 
         opciones.AccessDeniedPath = "/Account/Login";
-
         opciones.CallbackPath = "/signin-google";
     });
 
+// Gracias a que en el .env usamos "EmailSettings__Propiedad", .NET mapea esta sección automáticamente
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 
 builder.Services.AddTransient<IEmailSender, EmailSender>();
@@ -47,8 +59,6 @@ builder.Services.ConfigureApplicationCookie(options =>
     {
         OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync
     };
-
-    options.LoginPath = "/Account/Login";
 
     options.LoginPath = "/Account/Login";
     options.LogoutPath = "/Account/Logout";
@@ -107,16 +117,10 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.FromMinutes(30);
 });
 
-/* builder.Services.AddHttpsRedirection(options =>
-{
-    options.HttpsPort = 443;
-});*/
-
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
-
 
 using (var scope = app.Services.CreateScope())
 {
@@ -124,7 +128,7 @@ using (var scope = app.Services.CreateScope())
     await IdentitySeeder.SeedRolesAsync(roleManager);
 }
 
-    // Configure the HTTP request pipeline.
+// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -141,6 +145,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
